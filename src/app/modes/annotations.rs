@@ -196,6 +196,22 @@ impl AnnotationMode {
     }
 }
 
+fn selection_motion(key: InputKey) -> Option<SelectionMotion> {
+    match key {
+        InputKey::Left | InputKey::Character('h') => Some(SelectionMotion::Left),
+        InputKey::Right | InputKey::Character('l') => Some(SelectionMotion::Right),
+        InputKey::Up | InputKey::Character('k') => Some(SelectionMotion::Up),
+        InputKey::Down | InputKey::Character('j') => Some(SelectionMotion::Down),
+        InputKey::Character('w') => Some(SelectionMotion::WordForward),
+        InputKey::Character('b') => Some(SelectionMotion::WordBackward),
+        InputKey::Character('e') => Some(SelectionMotion::WordEnd),
+        InputKey::Character('0') | InputKey::Home => Some(SelectionMotion::LineStart),
+        InputKey::Character('^') => Some(SelectionMotion::LineFirstNonBlank),
+        InputKey::Character('$') | InputKey::End => Some(SelectionMotion::LineEnd),
+        _ => None,
+    }
+}
+
 fn return_selection(context: &AnnotationReturn) -> Option<&Selection> {
     if let AnnotationReturn::Selecting(selection) = context {
         Some(selection)
@@ -376,15 +392,7 @@ impl ReaderModel {
         if key == InputKey::Character('\u{03}') {
             return self.execute(Command::Quit, 1);
         }
-        let motion = match key {
-            InputKey::Left | InputKey::Character('h') => Some(SelectionMotion::Left),
-            InputKey::Right | InputKey::Character('l') => Some(SelectionMotion::Right),
-            InputKey::Up | InputKey::Character('k') => Some(SelectionMotion::Up),
-            InputKey::Down | InputKey::Character('j') => Some(SelectionMotion::Down),
-            InputKey::Character('w') => Some(SelectionMotion::WordForward),
-            InputKey::Character('b') => Some(SelectionMotion::WordBackward),
-            _ => None,
-        };
+        let motion = selection_motion(key);
         if let Some(motion) = motion {
             selection.move_cursor(motion, layout);
         } else {

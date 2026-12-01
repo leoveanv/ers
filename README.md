@@ -64,7 +64,7 @@ URLs with different fragments (`#section`) share a snapshot. Query strings remai
 | Ctrl-O / Ctrl-I | Backward / forward through jump history. |
 | `R` | Open the library. |
 | `D` | Toggle double spread. |
-| `-` / `+` | Shrink / enlarge text in single-column mode. |
+| `<` / `>` | Shrink / enlarge text in single-column mode. |
 | `d` | Look up a word. |
 | `c` / `p` | Change color profile / toggle progress. |
 | `?` / `q` | Help / quit. |
@@ -79,7 +79,7 @@ During long operations, input buffers have limits. If a buffer fills, `ers` repo
 
 Annotations are available for local EPUB books and cached web articles. They do not modify the ebook or saved article.
 
-1. Press `v` to enter selection mode, then move with `h/j/k/l` or the arrow keys.
+1. Press `v` to enter selection mode, then move with `h/j/k/l` or the arrow keys, `w/b/e` for words, `0/^/$` (or Home/End) for line boundaries, and Ctrl-U/Ctrl-D for half-page jumps.
 2. Press Space to start a selection and move to its inclusive end. Press Enter to save a highlight, or `n` to add a note.
 3. Notes open in **INSERT** mode, where Enter inserts a newline. Esc switches to **NORMAL** mode without closing the draft. Press Tab to select **Save**, then Enter to commit, or select **Cancel** to discard. Press `v` or Esc to leave selection mode.
 

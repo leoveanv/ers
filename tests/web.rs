@@ -770,3 +770,66 @@ fn refresh_web_cache_overwrites_snapshot_and_remove_cleans_unannotated_cache() {
             .is_none()
     );
 }
+
+#[test]
+fn inline_data_uri_images_resolve_and_decode_offline_without_network_prefetch() {
+    use ers::document::text::parse_document;
+    use ers::images::{ImageLimits, decode_image};
+
+    // 1x1 transparent PNG.
+    const TINY_PNG_BASE64: &str = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=";
+    let body = format!(
+        "<html><head><title>Inline image</title></head><body><p>Before</p><img src=\"data:image/png;base64,{TINY_PNG_BASE64}\"/></body></html>"
+    );
+    let body_static: &'static str = Box::leak(body.into_boxed_str());
+    let server = WebServer::with_body(body_static);
+    let location = server.url("/page/index.html");
+    let cache_dir = tempdir().unwrap();
+
+    let book = Book::open_with_options(
+        location.clone(),
+        BookOpenOptions {
+            web_cache_directory: Some(cache_dir.path().to_path_buf()),
+            ..BookOpenOptions::default()
+        },
+    )
+    .unwrap();
+    let requests: Vec<String> = server.requests.try_iter().collect();
+    assert_eq!(requests, vec!["/page/index.html"]);
+    drop(server);
+
+    // Reopen from cache with the server stopped and decode the inline image.
+    let mut cached = Book::open_with_options(
+        location,
+        BookOpenOptions {
+            web_cache_directory: Some(cache_dir.path().to_path_buf()),
+            ..BookOpenOptions::default()
+        },
+    )
+    .unwrap();
+    let html = cached.raw_text("_").unwrap();
+    let parsed = parse_document("_", &html).unwrap();
+    let image_path = parsed
+        .paragraphs
+        .iter()
+        .find_map(|paragraph| paragraph.image_path.as_deref())
+        .expect("parsed document should contain inline image");
+
+    let target = cached.resolve_resource("_", image_path).unwrap();
+    let asset = cached.asset(&target.content_id).unwrap();
+    assert_eq!(asset.name, "image.png");
+    let decoded = decode_image(
+        &asset.bytes,
+        ImageLimits::default(),
+        &Cancellation::default(),
+    )
+    .unwrap();
+    assert_eq!(decoded.pixels.width(), 1);
+    assert_eq!(decoded.pixels.height(), 1);
+
+    // Non-image data URIs remain rejected.
+    assert!(
+        book.resolve_resource("_", "data:text/html,<p>nope</p>")
+            .is_err()
+    );
+}

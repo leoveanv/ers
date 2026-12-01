@@ -64,6 +64,63 @@ fn word_movement_treats_punctuation_as_a_separate_run() {
 }
 
 #[test]
+fn word_end_motion_stops_at_each_word_and_punctuation_end() {
+    let fixture = SelectionFixture::new("<p>alpha,beta gamma</p>", 12);
+    let mut selection = Selection::from_viewport(&fixture.layout, 0, 1).unwrap();
+    let mut stops = Vec::new();
+    for _ in 0..4 {
+        selection.move_cursor(SelectionMotion::WordEnd, &fixture.layout);
+        let cell = selection.cell(&fixture.layout).unwrap();
+        stops.push((cell.start, cell.text.clone()));
+    }
+    let expected = [
+        (fixture.document.source.text.find("a,").unwrap(), "a".into()),
+        (fixture.document.source.text.find(',').unwrap(), ",".into()),
+        (fixture.document.source.text.find("a ").unwrap(), "a".into()),
+        (
+            fixture.document.source.text.find("gamma").unwrap() + 4,
+            "a".into(),
+        ),
+    ];
+    assert_eq!(stops, expected);
+}
+
+#[test]
+fn line_boundary_motions_move_to_start_first_nonblank_and_end() {
+    let fixture = SelectionFixture::new("<p>alpha beta gamma delta</p>", 12);
+    let mut selection = Selection::from_viewport(&fixture.layout, 0, 1).unwrap();
+    selection.move_cursor(SelectionMotion::Down, &fixture.layout);
+
+    selection.move_cursor(SelectionMotion::LineEnd, &fixture.layout);
+    let line_end = selection.cell(&fixture.layout).unwrap();
+    assert_eq!(line_end.text, "a");
+    assert_eq!(
+        line_end.start,
+        fixture.document.source.text.find("delta").unwrap() + 4
+    );
+
+    selection.move_cursor(SelectionMotion::LineStart, &fixture.layout);
+    let line_start = selection.cell(&fixture.layout).unwrap();
+    assert_eq!(line_start.text, "g");
+    assert_eq!(
+        line_start.start,
+        fixture.document.source.text.find("gamma").unwrap()
+    );
+
+    let mut indented = fixture.layout.clone();
+    let row0 = indented.source_cells[0].row;
+    let first_start = indented.source_cells[0].start;
+    indented.source_cells[0].text = " ".into();
+    let mut selection = Selection::from_viewport(&indented, row0, 1).unwrap();
+    selection.move_cursor(SelectionMotion::LineEnd, &indented);
+    selection.move_cursor(SelectionMotion::LineStart, &indented);
+    assert_eq!(selection.cell(&indented).unwrap().start, first_start);
+    selection.move_cursor(SelectionMotion::LineFirstNonBlank, &indented);
+    assert!(selection.cell(&indented).unwrap().start > first_start);
+    assert_eq!(selection.cell(&indented).unwrap().text, "l");
+}
+
+#[test]
 fn half_page_movement_skips_nonselectable_image_rows() {
     let fixture = SelectionFixture::new("<p>before</p><img src='picture.png'/><p>after</p>", 40);
     let mut selection = Selection::from_viewport(&fixture.layout, 0, 2).unwrap();

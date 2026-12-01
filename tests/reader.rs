@@ -187,6 +187,48 @@ fn note_save_defers_following_commands_until_database_acknowledgement() {
     assert!(matches!(reader.view().mode, ReaderMode::Reading));
 }
 
+#[test]
+fn selection_mode_supports_vim_word_end_and_line_boundary_keys() {
+    let cursor = |reader: &ReaderModel| {
+        let cell = reader
+            .active_selection()
+            .unwrap()
+            .cell(reader.selection_surface())
+            .unwrap();
+        (cell.row, cell.col, cell.text.clone())
+    };
+    let mut reader = reader();
+    reader.handle_key(InputKey::Character('v'));
+    let (row, _, _) = cursor(&reader);
+
+    reader.handle_key(InputKey::Character('0'));
+    let (start_row, start_col, _) = cursor(&reader);
+    assert_eq!((start_row, start_col), (row, 0));
+
+    reader.handle_key(InputKey::Character('e'));
+    let (word_end_row, word_end_col, _) = cursor(&reader);
+    assert_eq!(word_end_row, row);
+    assert!(word_end_col > start_col);
+
+    reader.handle_key(InputKey::Character('$'));
+    let (line_end_row, line_end_col, _) = cursor(&reader);
+    assert_eq!(line_end_row, row);
+    assert!(line_end_col >= word_end_col);
+
+    reader.handle_key(InputKey::Home);
+    let (home_row, home_col, _) = cursor(&reader);
+    assert_eq!((home_row, home_col), (row, 0));
+
+    reader.handle_key(InputKey::End);
+    let (end_row, end_col, _) = cursor(&reader);
+    assert_eq!((end_row, end_col), (row, line_end_col));
+
+    reader.handle_key(InputKey::Character('^'));
+    let (first_nonblank_row, _, first_nonblank_text) = cursor(&reader);
+    assert_eq!(first_nonblank_row, row);
+    assert!(!first_nonblank_text.trim().is_empty());
+}
+
 fn pending_annotation_save() -> (ReaderModel, ers::annotations::AnnotationJob) {
     let mut reader = reader();
     for key in ['v', ' ', 'w'] {
@@ -429,7 +471,7 @@ fn numeric_prefix_applies_to_the_next_movement() {
 
 fn request_reflow(reader: &mut ReaderModel) -> ers::reading::LoadRequest {
     reader
-        .handle_key(InputKey::Character('+'))
+        .handle_key(InputKey::Character('>'))
         .into_iter()
         .find_map(|effect| match effect {
             ReaderEffect::Load(request) => Some(request),
@@ -582,7 +624,7 @@ fn width_change_requests_a_canonical_viewport_anchor() {
         reader.handle_key(InputKey::Character('j'));
     }
     let before = reader.position();
-    let effects = reader.handle_key(InputKey::Character('+'));
+    let effects = reader.handle_key(InputKey::Character('>'));
     let request = effects
         .into_iter()
         .find_map(|effect| match effect {

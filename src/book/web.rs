@@ -1,4 +1,5 @@
 mod cache;
+mod data_uri;
 mod markdown;
 mod parallel;
 
@@ -16,6 +17,7 @@ use crate::cancellation::Cancellation;
 use crate::document::html::{HtmlToken, HtmlTokenizer, unescape_html};
 use crate::{Error, Result};
 use cache::{ArticleCache, CachedPage, IMAGE_COUNT_MAX, SNAPSHOT_BYTES_MAX};
+use data_uri::{decode_data_image_uri, is_data_image_uri};
 use reqwest::{Client, Url};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::OnceLock;
@@ -323,6 +325,9 @@ fn prefetch_images(
         if seen.len() >= max_images {
             break;
         }
+        if is_data_image_uri(path) {
+            continue;
+        }
         let Ok(url) = image_url(&page.base, path) else {
             continue;
         };
@@ -442,6 +447,9 @@ impl BookBackend for WebBook {
         Ok(self.html.clone())
     }
     fn asset(&mut self, id: &str) -> Result<BookAsset> {
+        if is_data_image_uri(id) {
+            return decode_data_image_uri(id, self.resource_bytes_max);
+        }
         let url = image_url(&self.base, id)?;
         if let Some(cache) = &self.cache {
             return cache.asset(&url);
@@ -457,6 +465,12 @@ impl BookBackend for WebBook {
         )
     }
     fn resolve_resource(&self, _: &str, href: &str) -> Result<ResourceTarget> {
+        if is_data_image_uri(href) {
+            return Ok(ResourceTarget {
+                content_id: href.trim().to_owned(),
+                fragment: None,
+            });
+        }
         let mut url = self
             .base
             .join(href)

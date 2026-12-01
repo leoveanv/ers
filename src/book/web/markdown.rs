@@ -159,4 +159,48 @@ Regular [article link](https://example.com/post).
                     .is_some_and(|tex| tex.contains(r"\frac{1}"))
         }));
     }
+
+    #[test]
+    fn blockquote_does_not_indent_following_paragraph() {
+        let markdown = "\
+Intro paragraph:
+
+> First quoted paragraph.
+>
+> Second quoted paragraph.
+>
+>
+
+Following body paragraph.
+";
+        let html = markdown_to_html(markdown, None);
+        let parsed = parse_document("_", &html).unwrap();
+        let roles: Vec<(&str, crate::document::text::ParagraphRole)> = parsed
+            .paragraphs
+            .iter()
+            .filter(|paragraph| !paragraph.text.is_empty())
+            .map(|paragraph| (paragraph.text.as_str(), paragraph.role))
+            .collect();
+        assert_eq!(
+            roles,
+            vec![
+                (
+                    "Intro paragraph:",
+                    crate::document::text::ParagraphRole::Body
+                ),
+                (
+                    "First quoted paragraph.",
+                    crate::document::text::ParagraphRole::Indented
+                ),
+                (
+                    "Second quoted paragraph.",
+                    crate::document::text::ParagraphRole::Indented
+                ),
+                (
+                    "Following body paragraph.",
+                    crate::document::text::ParagraphRole::Body
+                ),
+            ]
+        );
+    }
 }

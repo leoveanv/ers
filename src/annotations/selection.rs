@@ -51,6 +51,10 @@ pub enum SelectionMotion {
     Down,
     WordForward,
     WordBackward,
+    WordEnd,
+    LineStart,
+    LineFirstNonBlank,
+    LineEnd,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -76,6 +80,7 @@ pub struct Selection {
     last: usize,
     rows: Vec<CellRow>,
     word_starts: Vec<usize>,
+    word_ends: Vec<usize>,
 }
 
 impl Selection {
@@ -112,6 +117,7 @@ impl Selection {
             .unwrap_or(cursor);
         let mut rows = Vec::<CellRow>::new();
         let mut word_starts = Vec::new();
+        let mut word_ends = Vec::new();
         for index in first..=last {
             let cell = layout.cell(index).ok_or_else(|| {
                 Error::Compatibility("The selection surface has an invalid cell index.".into())
@@ -125,11 +131,13 @@ impl Selection {
                     end: index + 1,
                 });
             }
-            if starts_word(
-                index.checked_sub(1).and_then(|index| layout.cell(index)),
-                cell,
-            ) {
+            let previous = index.checked_sub(1).and_then(|index| layout.cell(index));
+            if starts_word(previous, cell) {
                 word_starts.push(index);
+            }
+            let next = (index < last).then(|| layout.cell(index + 1)).flatten();
+            if ends_word(cell, next) {
+                word_ends.push(index);
             }
         }
         Ok(Self {
@@ -140,6 +148,7 @@ impl Selection {
             last,
             rows,
             word_starts,
+            word_ends,
         })
     }
 
@@ -186,11 +195,38 @@ impl Selection {
                     .copied()
                     .unwrap_or(self.first);
             }
+            SelectionMotion::WordEnd => {
+                self.cursor = self
+                    .word_ends
+                    .get(
+                        self.word_ends
+                            .partition_point(|index| *index <= self.cursor),
+                    )
+                    .copied()
+                    .unwrap_or(self.last);
+            }
+            SelectionMotion::LineStart => {
+                if let Some(row) = self.current_row(layout) {
+                    self.cursor = row.start;
+                }
+            }
+            SelectionMotion::LineFirstNonBlank => {
+                if let Some(row) = self.current_row(layout) {
+                    self.cursor = first_nonblank(row, layout);
+                }
+            }
+            SelectionMotion::LineEnd => {
+                if let Some(row) = self.current_row(layout) {
+                    self.cursor = row.end - 1;
+                }
+            }
             SelectionMotion::Up | SelectionMotion::Down => {
                 let Some(cell) = self.cell(layout) else {
                     return;
                 };
-                let row_index = self.rows.partition_point(|row| row.row < cell.row);
+                let Some(row_index) = self.current_row_index(layout) else {
+                    return;
+                };
                 let target = match motion {
                     SelectionMotion::Up => row_index.checked_sub(1),
                     _ => row_index.checked_add(1),
@@ -200,6 +236,20 @@ impl Selection {
                 }
             }
         }
+    }
+
+    fn current_row_index(&self, layout: &dyn SelectionSurface) -> Option<usize> {
+        let cell = self.cell(layout)?;
+        let index = self.rows.partition_point(|row| row.row < cell.row);
+        self.rows
+            .get(index)
+            .filter(|row| row.row == cell.row)
+            .map(|_| index)
+    }
+
+    fn current_row(&self, layout: &dyn SelectionSurface) -> Option<&CellRow> {
+        self.current_row_index(layout)
+            .and_then(|index| self.rows.get(index))
     }
 
     pub fn move_rows(&mut self, distance: isize, layout: &dyn SelectionSurface) {
@@ -302,22 +352,49 @@ impl Selection {
     }
 }
 
+fn is_whitespace_cell(cell: SelectionCell<'_>) -> bool {
+    cell.text.chars().all(python_whitespace)
+}
+
+fn is_keyword_cell(cell: SelectionCell<'_>) -> bool {
+    cell.text
+        .chars()
+        .next()
+        .is_some_and(|character| character.is_alphanumeric() || character == '_')
+}
+
+fn is_contiguous(left: SelectionCell<'_>, right: SelectionCell<'_>) -> bool {
+    left.content_id == right.content_id && left.end == right.start
+}
+
 fn starts_word(previous: Option<SelectionCell<'_>>, current: SelectionCell<'_>) -> bool {
-    if current.text.chars().all(python_whitespace) {
+    if is_whitespace_cell(current) {
         return false;
     }
-    let Some(previous) = previous.filter(|previous| {
-        previous.content_id == current.content_id && previous.end == current.start
-    }) else {
+    let Some(previous) = previous.filter(|previous| is_contiguous(*previous, current)) else {
         return true;
     };
-    let keyword = |text: &str| {
-        text.chars()
-            .next()
-            .is_some_and(|character| character.is_alphanumeric() || character == '_')
+    is_whitespace_cell(previous) || is_keyword_cell(previous) != is_keyword_cell(current)
+}
+
+fn ends_word(current: SelectionCell<'_>, next: Option<SelectionCell<'_>>) -> bool {
+    if is_whitespace_cell(current) {
+        return false;
+    }
+    let Some(next) = next.filter(|next| is_contiguous(current, *next)) else {
+        return true;
     };
-    previous.text.chars().all(python_whitespace)
-        || keyword(&previous.text) != keyword(&current.text)
+    is_whitespace_cell(next) || is_keyword_cell(current) != is_keyword_cell(next)
+}
+
+fn first_nonblank(row: &CellRow, layout: &dyn SelectionSurface) -> usize {
+    (row.start..row.end)
+        .find(|index| {
+            layout
+                .cell(*index)
+                .is_some_and(|cell| !is_whitespace_cell(cell))
+        })
+        .unwrap_or(row.start)
 }
 
 fn nearest_column(row: &CellRow, col: usize, layout: &dyn SelectionSurface) -> usize {

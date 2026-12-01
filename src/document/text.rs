@@ -965,6 +965,9 @@ impl DocumentParser {
         } else {
             unescape_html(&collapse_whitespace(raw))
         };
+        if line.is_empty() {
+            return;
+        }
         let flags = ParagraphFlags {
             heading: self.flags.heading,
             bullet: !self.flags.heading && self.flags.bullet,

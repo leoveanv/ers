@@ -20,7 +20,7 @@ pub(in crate::terminal) fn status_hint(model: &ReaderModel) -> Option<String> {
         return None;
     };
     Some(match mode {
-        AnnotationMode::Selecting(_) => "Select: hjkl/arrows  w/b words  Ctrl-U/D half page  Space start  Enter save  n note  d delete  v/Esc exit".into(),
+        AnnotationMode::Selecting(_) => "Select: hjkl/arrows  w/b/e words  0/^/$ line  Ctrl-U/D half page  Space start  Enter save  n note  d delete  v/Esc exit".into(),
         AnnotationMode::Editing(editor) => note_editor_hint(editor),
         AnnotationMode::QuitNote(_) => "Discard unsaved note and quit? y confirms; any other key keeps the draft".into(),
         AnnotationMode::List { .. } => "Annotations | Enter jump  e edit  d delete  f read note  r copy  Esc close".into(),

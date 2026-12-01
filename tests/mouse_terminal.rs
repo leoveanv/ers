@@ -678,7 +678,7 @@ fn a_press_in_loading_cannot_close_the_resulting_definition() {
 fn a_numeric_prefix_only_applies_to_the_first_queued_wheel_event() {
     let reference = MouseFixture::new(configuration(true));
     let mut reader = reference.reader();
-    reader.send(b"+7j");
+    reader.send(b">7j");
     finish(&mut reader);
     let expected = reference.saved_position();
 
