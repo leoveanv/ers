@@ -90,6 +90,12 @@ pub(crate) fn attribute<'a>(tag: &'a HtmlTag, name: &str) -> Option<&'a str> {
 }
 
 impl LinkMetadata {
+    pub fn record_anchor(&mut self, fragment: String, position: CharacterPosition) {
+        if !fragment.is_empty() {
+            self.anchors.push(AnchorMark { position, fragment });
+        }
+    }
+
     pub fn start(&mut self, tag: &HtmlTag, position: CharacterPosition) {
         let depth = self.tag_depths.entry(tag.name.clone()).or_default();
         *depth += 1;

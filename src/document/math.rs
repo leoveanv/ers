@@ -1,6 +1,8 @@
+mod mathml;
 mod symbols;
 mod unicode;
 
+pub(crate) use mathml::{MathMlAttrs, MathMlBuilder};
 pub(crate) use symbols::{
     decode_superscript_label, format_html_subscript, format_html_superscript,
 };

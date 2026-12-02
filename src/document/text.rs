@@ -13,8 +13,8 @@ use crate::document::html::{HtmlTag, HtmlToken, HtmlTokenizer};
 use crate::document::layout::{FontStyle, ParagraphStyle};
 use crate::document::links::{CharacterPosition, DocumentSemantics, LinkMetadata, TextMark};
 use crate::document::math::{
-    format_html_subscript, format_html_superscript, is_standalone_display_candidate,
-    render_inline_unicode,
+    MathMlAttrs, MathMlBuilder, format_html_subscript, format_html_superscript,
+    is_standalone_display_candidate, render_inline_unicode,
 };
 use crate::document::table::{CellAlign, TableCell, TableData, TableRow};
 use crate::{Error, Result};
@@ -144,13 +144,29 @@ struct MathCapture {
     alttext: Option<String>,
     tex_annotation: String,
     mathml_text: String,
+    mathml: MathMlBuilder,
     depth: usize,
     annotation_depth: usize,
     tex_annotation_depth: usize,
 }
 
+struct CapturedTableMath {
+    latex: String,
+    rendered: String,
+    display: bool,
+}
+
+struct CapturedCellMeta {
+    math_blocks: Vec<CapturedTableMath>,
+    non_math_text: String,
+    anchors: Vec<String>,
+}
+
 struct ActiveTableCell {
     text: String,
+    non_math_text: String,
+    math_blocks: Vec<CapturedTableMath>,
+    anchors: Vec<String>,
     colspan: usize,
     rowspan: usize,
     align: CellAlign,
@@ -163,6 +179,7 @@ struct ActiveTableCell {
 
 struct ActiveTableRow {
     cells: Vec<TableCell>,
+    cell_metas: Vec<CapturedCellMeta>,
     current_cell: Option<ActiveTableCell>,
     in_thead: bool,
     border_top: bool,
@@ -176,8 +193,18 @@ struct TableCapture {
     in_caption: bool,
     caption: String,
     rows: Vec<TableRow>,
+    row_metas: Vec<Vec<CapturedCellMeta>>,
+    pending_anchors: Vec<String>,
     current_row: Option<ActiveTableRow>,
     hidden_depth: usize,
+}
+
+struct FinishedTable {
+    data: TableData,
+    row_metas: Vec<Vec<CapturedCellMeta>>,
+    pending_anchors: Vec<String>,
+    is_data_table: bool,
+    is_equation_layout: bool,
 }
 
 impl TableCapture {
@@ -189,8 +216,23 @@ impl TableCapture {
             in_caption: false,
             caption: String::new(),
             rows: Vec::new(),
+            row_metas: Vec::new(),
+            pending_anchors: Vec::new(),
             current_row: None,
             hidden_depth: 0,
+        }
+    }
+
+    fn record_anchor(&mut self, fragment: &str) {
+        if fragment.is_empty() {
+            return;
+        }
+        if let Some(row) = self.current_row.as_mut()
+            && let Some(cell) = row.current_cell.as_mut()
+        {
+            cell.anchors.push(fragment.to_owned());
+        } else {
+            self.pending_anchors.push(fragment.to_owned());
         }
     }
 
@@ -210,6 +252,11 @@ impl TableCapture {
                 border_top: cell.border_top,
                 border_bottom: cell.border_bottom,
             });
+            row.cell_metas.push(CapturedCellMeta {
+                math_blocks: cell.math_blocks,
+                non_math_text: cell.non_math_text.trim().to_owned(),
+                anchors: cell.anchors,
+            });
         }
     }
 
@@ -224,10 +271,29 @@ impl TableCapture {
                 border_top: row.border_top,
                 border_bottom: row.border_bottom,
             });
+            self.row_metas.push(row.cell_metas);
         }
     }
 
     fn push_text(&mut self, text: &str) {
+        self.push_text_inner(text, false);
+    }
+
+    fn push_math(&mut self, latex: Option<String>, rendered: String, display: bool) {
+        self.push_text_inner(&rendered, true);
+        if let Some(latex) = latex
+            && let Some(row) = self.current_row.as_mut()
+            && let Some(cell) = row.current_cell.as_mut()
+        {
+            cell.math_blocks.push(CapturedTableMath {
+                latex,
+                rendered,
+                display,
+            });
+        }
+    }
+
+    fn push_text_inner(&mut self, text: &str, is_math: bool) {
         if text.is_empty() {
             return;
         }
@@ -244,13 +310,21 @@ impl TableCapture {
             } else {
                 cell.text.push_str(text);
             }
+            if !is_math {
+                if cell.non_math_text.is_empty() {
+                    cell.non_math_text
+                        .push_str(text.trim_start_matches(python_whitespace));
+                } else {
+                    cell.non_math_text.push_str(text);
+                }
+            }
             if cell.bold_depth > 0 && text.chars().any(|c| !python_whitespace(c)) {
                 cell.is_bold = true;
             }
         }
     }
 
-    fn finish(mut self) -> (TableData, bool) {
+    fn finish(mut self) -> FinishedTable {
         self.finish_row();
         let caption = self.caption.trim().to_owned();
         let data = TableData {
@@ -272,7 +346,20 @@ impl TableCapture {
                 || has_header
                 || self.is_ltx_tabular
                 || data.caption.is_some());
-        (data, is_data_table)
+        let is_equation_layout = is_equation_layout_table(
+            &self.row_metas,
+            is_data_table,
+            has_header,
+            self.is_ltx_tabular,
+            data.caption.is_some(),
+        );
+        FinishedTable {
+            data,
+            row_metas: self.row_metas,
+            pending_anchors: self.pending_anchors,
+            is_data_table,
+            is_equation_layout,
+        }
     }
 }
 
@@ -426,13 +513,21 @@ impl DocumentParser {
                 }
                 if capture.annotation_depth > 0 {
                     capture.annotation_depth += 1;
-                } else if matches!(tag.name.as_str(), "annotation" | "annotation-xml") {
+                } else if matches!(local_tag_name(&tag.name), "annotation" | "annotation-xml") {
                     capture.annotation_depth = 1;
+                } else {
+                    capture
+                        .mathml
+                        .start_element(&tag.name, extract_mathml_attrs(tag), false);
                 }
+            } else if capture.annotation_depth == 0 {
+                capture
+                    .mathml
+                    .start_element(&tag.name, extract_mathml_attrs(tag), true);
             }
             return Ok(());
         }
-        if !self.hidden && tag.name == "math" {
+        if !self.hidden && local_tag_name(&tag.name) == "math" {
             let display = self.display_container_depth > 0
                 || attr_value(tag, "display").is_some_and(|v| v.eq_ignore_ascii_case("block"));
             let alttext = attr_value(tag, "alttext")
@@ -440,11 +535,14 @@ impl DocumentParser {
                 .filter(|v| !v.is_empty())
                 .map(str::to_owned);
             if opens_scope {
+                let mut mathml = MathMlBuilder::new();
+                mathml.start_element(&tag.name, extract_mathml_attrs(tag), false);
                 self.math_capture = Some(MathCapture {
                     display,
                     alttext,
                     tex_annotation: String::new(),
                     mathml_text: String::new(),
+                    mathml,
                     depth: 1,
                     annotation_depth: 0,
                     tex_annotation_depth: 0,
@@ -494,6 +592,7 @@ impl DocumentParser {
                     table.finish_row();
                     table.current_row = Some(ActiveTableRow {
                         cells: Vec::new(),
+                        cell_metas: Vec::new(),
                         current_cell: None,
                         in_thead: table.in_thead,
                         border_top: has_top_border(tag),
@@ -504,6 +603,7 @@ impl DocumentParser {
                     if table.current_row.is_none() {
                         table.current_row = Some(ActiveTableRow {
                             cells: Vec::new(),
+                            cell_metas: Vec::new(),
                             current_cell: None,
                             in_thead: table.in_thead,
                             border_top: false,
@@ -515,6 +615,9 @@ impl DocumentParser {
                         let is_header = tag.name == "th";
                         row.current_cell = Some(ActiveTableCell {
                             text: String::new(),
+                            non_math_text: String::new(),
+                            math_blocks: Vec::new(),
+                            anchors: Vec::new(),
                             colspan: parse_span_attr(tag, "colspan"),
                             rowspan: parse_span_attr(tag, "rowspan"),
                             align: parse_cell_align(tag),
@@ -561,6 +664,13 @@ impl DocumentParser {
                     }
                 }
                 _ => {}
+            }
+            if let Some(fragment) = attr_value(tag, "id")
+                .filter(|v| !v.is_empty())
+                .or_else(|| attr_value(tag, "xml:id").filter(|v| !v.is_empty()))
+                .or_else(|| attr_value(tag, "name").filter(|v| !v.is_empty()))
+            {
+                table.record_anchor(fragment);
             }
             return Ok(());
         }
@@ -674,7 +784,7 @@ impl DocumentParser {
             return;
         }
         if let Some(table) = self.table_capture.as_mut() {
-            table.push_text(&rendered);
+            table.push_math(canonical, rendered, display);
             return;
         }
         if display && let Some(tex) = canonical {
@@ -735,9 +845,14 @@ impl DocumentParser {
     }
 
     fn emit_table(&mut self, capture: TableCapture) {
-        let (data, is_data_table) = capture.finish();
-        let plain = table_plain_text(&data);
-        if !is_data_table {
+        let finished = capture.finish();
+        if finished.is_equation_layout {
+            self.emit_equation_layout_table(finished);
+            return;
+        }
+        let plain = table_plain_text(&finished.data);
+        if !finished.is_data_table {
+            let anchor_pos = self.position();
             if !plain.is_empty() {
                 let paragraph = self.current();
                 if !paragraph.text.is_empty() && !paragraph.text.ends_with(' ') {
@@ -746,6 +861,7 @@ impl DocumentParser {
                 paragraph.text.push_str(&plain);
                 paragraph.has_prose = true;
             }
+            self.record_table_anchors(&finished.pending_anchors, &finished.row_metas, anchor_pos);
             self.blank();
             if !self.hidden {
                 self.references.end("table", &self.paragraphs);
@@ -756,6 +872,10 @@ impl DocumentParser {
         if !self.current().text.is_empty() {
             self.blank();
         }
+        let table_pos = CharacterPosition {
+            row: self.paragraphs.len(),
+            col: 0,
+        };
         self.paragraphs.push(RawParagraph {
             text: plain,
             flags: ParagraphFlags {
@@ -764,15 +884,141 @@ impl DocumentParser {
             },
             image_path: None,
             math_latex: None,
-            table: Some(data),
+            table: Some(finished.data),
             has_prose: true,
             suppress_image: false,
         });
+        self.record_table_anchors(&finished.pending_anchors, &finished.row_metas, table_pos);
         if !self.hidden {
             self.references.end("table", &self.paragraphs);
             self.metadata.end("table", self.position());
         }
         self.blank();
+    }
+
+    fn record_table_anchors(
+        &mut self,
+        pending: &[String],
+        row_metas: &[Vec<CapturedCellMeta>],
+        position: CharacterPosition,
+    ) {
+        if self.hidden {
+            return;
+        }
+        for anchor in pending {
+            self.metadata.record_anchor(anchor.clone(), position);
+        }
+        for row in row_metas {
+            for cell in row {
+                for anchor in &cell.anchors {
+                    self.metadata.record_anchor(anchor.clone(), position);
+                }
+            }
+        }
+    }
+
+    fn emit_equation_layout_table(&mut self, finished: FinishedTable) {
+        if !self.current().text.is_empty() {
+            self.blank();
+        }
+        let mut pending_anchors = finished.pending_anchors;
+        for row in finished.row_metas {
+            let mut equations: Vec<(CapturedTableMath, Vec<String>)> = Vec::new();
+            let mut eq_label: Option<String> = None;
+            let mut prose_parts: Vec<String> = Vec::new();
+            let mut row_anchors: Vec<String> = std::mem::take(&mut pending_anchors);
+
+            let total_math: usize = row.iter().map(|c| c.math_blocks.len()).sum();
+            for cell in row {
+                let non_math = cell.non_math_text.trim();
+                let is_math_label = total_math >= 2
+                    && non_math.is_empty()
+                    && cell.math_blocks.len() == 1
+                    && is_equation_number_label(&cell.math_blocks[0].rendered);
+                if is_math_label && eq_label.is_none() {
+                    eq_label = Some(cell.math_blocks[0].rendered.trim().to_owned());
+                    row_anchors.extend(cell.anchors);
+                    continue;
+                }
+                if cell.math_blocks.is_empty() {
+                    if !non_math.is_empty() {
+                        if eq_label.is_none() && is_equation_number_label(non_math) {
+                            eq_label = Some(non_math.to_owned());
+                        } else {
+                            prose_parts.push(non_math.to_owned());
+                        }
+                    }
+                    row_anchors.extend(cell.anchors);
+                    continue;
+                }
+                let mut cell_anchors = cell.anchors;
+                for math in cell.math_blocks {
+                    equations.push((math, std::mem::take(&mut cell_anchors)));
+                }
+                if !non_math.is_empty() {
+                    prose_parts.push(non_math.to_owned());
+                }
+            }
+
+            let eq_count = equations.len();
+            for (idx, (mut math, mut anchors)) in equations.into_iter().enumerate() {
+                if idx + 1 == eq_count
+                    && let Some(label) = eq_label.take()
+                {
+                    math.latex = format!(r"{} \qquad \text{{{label}}}", math.latex);
+                    if math.rendered.is_empty() {
+                        math.rendered = label;
+                    } else {
+                        math.rendered = format!("{}  {label}", math.rendered);
+                    }
+                }
+                let pos = CharacterPosition {
+                    row: self.paragraphs.len(),
+                    col: 0,
+                };
+                self.paragraphs.push(RawParagraph {
+                    text: math.rendered,
+                    flags: ParagraphFlags {
+                        math: true,
+                        ..ParagraphFlags::default()
+                    },
+                    image_path: None,
+                    math_latex: Some(math.latex),
+                    table: None,
+                    has_prose: false,
+                    suppress_image: false,
+                });
+                if !self.hidden {
+                    if idx == 0 {
+                        for anchor in std::mem::take(&mut row_anchors) {
+                            self.metadata.record_anchor(anchor, pos);
+                        }
+                    }
+                    for anchor in anchors.drain(..) {
+                        self.metadata.record_anchor(anchor, pos);
+                    }
+                }
+                self.blank();
+            }
+
+            if !prose_parts.is_empty() {
+                let prose = prose_parts.join(" ");
+                let pos = self.position();
+                let paragraph = self.current();
+                paragraph.text.push_str(&prose);
+                paragraph.has_prose = true;
+                if !self.hidden {
+                    for anchor in std::mem::take(&mut row_anchors) {
+                        self.metadata.record_anchor(anchor, pos);
+                    }
+                }
+                self.blank();
+            }
+        }
+        if !self.hidden {
+            self.references.end("table", &self.paragraphs);
+            self.metadata.end("table", self.position());
+        }
     }
 
     fn end(&mut self, tag: &str) {
@@ -809,6 +1055,8 @@ impl DocumentParser {
             }
             if capture.annotation_depth > 0 {
                 capture.annotation_depth -= 1;
+            } else {
+                capture.mathml.end_element();
             }
             capture.depth -= 1;
             if capture.depth == 0 {
@@ -816,7 +1064,7 @@ impl DocumentParser {
                 let latex = if !finished.tex_annotation.trim().is_empty() {
                     Some(finished.tex_annotation)
                 } else {
-                    finished.alttext
+                    finished.alttext.or_else(|| finished.mathml.into_latex())
                 };
                 self.emit_math(latex, finished.mathml_text, finished.display);
             }
@@ -933,6 +1181,7 @@ impl DocumentParser {
                 capture.tex_annotation.push_str(&text);
             } else if capture.annotation_depth == 0 {
                 capture.mathml_text.push_str(&text);
+                capture.mathml.push_text(&text);
             }
             return;
         }
@@ -1293,8 +1542,111 @@ fn has_bottom_border(tag: &HtmlTag) -> bool {
     has_class(tag, "ltx_border_b") || has_class(tag, "ltx_border_bb")
 }
 
+fn local_tag_name(name: &str) -> &str {
+    name.rsplit_once(':').map_or(name, |(_, local)| local)
+}
+
+fn extract_mathml_attrs(tag: &HtmlTag) -> MathMlAttrs {
+    let mathvariant = attr_value(tag, "mathvariant")
+        .map(str::to_owned)
+        .or_else(|| infer_mathvariant_from_class(attr_value(tag, "class")));
+    MathMlAttrs {
+        mathvariant,
+        displaystyle: attr_value(tag, "displaystyle")
+            .is_some_and(|v| v.eq_ignore_ascii_case("true")),
+        linethickness_zero: attr_value(tag, "linethickness")
+            .is_some_and(|v| matches!(v.trim(), "0" | "0px" | "0em" | "0pt")),
+        open: attr_value(tag, "open").map(str::to_owned),
+        close: attr_value(tag, "close").map(str::to_owned),
+        separators: attr_value(tag, "separators").map(str::to_owned),
+        columnalign: attr_value(tag, "columnalign").map(str::to_owned),
+        notation: attr_value(tag, "notation").map(str::to_owned),
+    }
+}
+
+fn infer_mathvariant_from_class(class_attr: Option<&str>) -> Option<String> {
+    let classes = class_attr?;
+    let mut bold = false;
+    let mut italic = false;
+    for token in classes.split_whitespace() {
+        let lower = token.to_ascii_lowercase();
+        if lower.contains("bold") || lower == "mathbf" {
+            bold = true;
+        }
+        if lower.contains("italic") {
+            italic = true;
+        }
+    }
+    match (bold, italic) {
+        (true, true) => Some("bold-italic".to_owned()),
+        (true, false) => Some("bold".to_owned()),
+        (false, true) => Some("italic".to_owned()),
+        (false, false) => None,
+    }
+}
+
+fn is_equation_number_label(raw: &str) -> bool {
+    let trimmed = raw.trim();
+    if trimmed.len() < 3 || trimmed.len() > 24 {
+        return false;
+    }
+    let inner = if let Some(rest) = trimmed.strip_prefix('(').and_then(|s| s.strip_suffix(')')) {
+        rest
+    } else if let Some(rest) = trimmed.strip_prefix('[').and_then(|s| s.strip_suffix(']')) {
+        rest
+    } else {
+        return false;
+    };
+    let inner = inner.trim();
+    !inner.is_empty()
+        && inner.chars().any(|ch| ch.is_ascii_digit())
+        && inner.chars().all(|ch| {
+            ch.is_ascii_alphanumeric() || matches!(ch, '.' | '-' | ':' | ',' | '\'' | '*' | ' ')
+        })
+}
+
+fn is_equation_layout_table(
+    row_metas: &[Vec<CapturedCellMeta>],
+    is_data_table: bool,
+    has_header: bool,
+    is_ltx_tabular: bool,
+    has_caption: bool,
+) -> bool {
+    if is_ltx_tabular || has_header || has_caption {
+        return false;
+    }
+    let has_equation_math = row_metas.iter().flatten().any(|cell| {
+        cell.math_blocks
+            .iter()
+            .any(|m| m.display || is_standalone_display_candidate(&m.latex))
+    });
+    if !has_equation_math {
+        return false;
+    }
+    if !is_data_table {
+        return true;
+    }
+    // #NOTE: Multi-row headerless tables are equation layouts only if every non-empty row is a display equation plus optional equation number.
+    row_metas.iter().all(|row| {
+        let non_empty_cells: Vec<&CapturedCellMeta> = row
+            .iter()
+            .filter(|c| !c.math_blocks.is_empty() || !c.non_math_text.trim().is_empty())
+            .collect();
+        if non_empty_cells.is_empty() {
+            return true;
+        }
+        let row_has_display = non_empty_cells
+            .iter()
+            .any(|c| c.math_blocks.iter().any(|m| m.display));
+        let non_math_cells_ok = non_empty_cells
+            .iter()
+            .all(|c| !c.math_blocks.is_empty() || is_equation_number_label(&c.non_math_text));
+        row_has_display && non_math_cells_ok
+    })
+}
+
 fn is_tex_annotation_tag(tag: &HtmlTag) -> bool {
-    tag.name == "annotation"
+    local_tag_name(&tag.name) == "annotation"
         && attr_value(tag, "encoding").is_some_and(|encoding| {
             let lower = encoding.to_ascii_lowercase();
             lower.contains("tex") || lower.contains("latex")

@@ -47,10 +47,19 @@ fn render_script_node(node: &ParseNode) -> String {
 
 fn render_inline_nodes_with_spacing(nodes: &[ParseNode], bin_spaces: bool) -> String {
     let mut out = String::new();
+    let mut pending_not = false;
     for (index, node) in nodes.iter().enumerate() {
-        let piece = render_inline_node(node);
+        let mut piece = render_inline_node(node);
         if piece.is_empty() {
             continue;
+        }
+        if piece == "̸" {
+            pending_not = true;
+            continue;
+        }
+        if pending_not {
+            piece = negate_symbol(&piece);
+            pending_not = false;
         }
         let prev_is_open = out.ends_with(['(', '[', '{', '⟨', '⌊', '⌈']);
         if bin_spaces && needs_space_before(node, index > 0 && !out.ends_with(' ') && !prev_is_open)
@@ -62,7 +71,60 @@ fn render_inline_nodes_with_spacing(nodes: &[ParseNode], bin_spaces: bool) -> St
             out.push(' ');
         }
     }
+    if pending_not {
+        out.push('̸');
+    }
     out
+}
+
+fn negate_symbol(symbol: &str) -> String {
+    match symbol {
+        "=" => "≠".into(),
+        "<" => "≮".into(),
+        ">" => "≯".into(),
+        "≤" => "≰".into(),
+        "≥" => "≱".into(),
+        "∈" => "∉".into(),
+        "∋" => "∌".into(),
+        "⊂" => "⊄".into(),
+        "⊃" => "⊅".into(),
+        "⊆" => "⊈".into(),
+        "⊇" => "⊉".into(),
+        "≡" => "≢".into(),
+        "∼" => "≁".into(),
+        "≈" => "≉".into(),
+        "≃" => "≄".into(),
+        "≅" => "≇".into(),
+        "∣" => "∤".into(),
+        "∥" => "∦".into(),
+        "≺" => "⊀".into(),
+        "≻" => "⊁".into(),
+        other => format!("{other}̸"),
+    }
+}
+
+fn node_spacing_family(node: &ParseNode) -> Option<AtomFamily> {
+    match node {
+        ParseNode::Atom { family, .. } => Some(*family),
+        ParseNode::MClass { mclass, .. } => match mclass.as_str() {
+            "mbin" => Some(AtomFamily::Bin),
+            "mrel" => Some(AtomFamily::Rel),
+            "mpunct" => Some(AtomFamily::Punct),
+            "mopen" => Some(AtomFamily::Open),
+            "mclose" => Some(AtomFamily::Close),
+            _ => None,
+        },
+        ParseNode::HtmlMathMl { mathml, html, .. } => {
+            let from_branch = |branch: &[ParseNode]| {
+                (branch.len() == 1)
+                    .then(|| node_spacing_family(&branch[0]))
+                    .flatten()
+            };
+            from_branch(html).or_else(|| from_branch(mathml))
+        }
+        ParseNode::OrdGroup { body, .. } if body.len() == 1 => node_spacing_family(&body[0]),
+        _ => None,
+    }
 }
 
 fn needs_space_before(node: &ParseNode, has_prev: bool) -> bool {
@@ -70,21 +132,15 @@ fn needs_space_before(node: &ParseNode, has_prev: bool) -> bool {
         return false;
     }
     matches!(
-        node,
-        ParseNode::Atom {
-            family: AtomFamily::Bin | AtomFamily::Rel,
-            ..
-        }
+        node_spacing_family(node),
+        Some(AtomFamily::Bin | AtomFamily::Rel)
     )
 }
 
 fn needs_space_after(node: &ParseNode) -> bool {
     matches!(
-        node,
-        ParseNode::Atom {
-            family: AtomFamily::Bin | AtomFamily::Rel | AtomFamily::Punct,
-            ..
-        }
+        node_spacing_family(node),
+        Some(AtomFamily::Bin | AtomFamily::Rel | AtomFamily::Punct)
     )
 }
 
@@ -214,7 +270,13 @@ fn render_inline_node(node: &ParseNode) -> String {
                 render_inline_nodes(display)
             }
         }
-        ParseNode::HtmlMathMl { html, .. } => render_inline_nodes(html),
+        ParseNode::HtmlMathMl { html, mathml, .. } => {
+            if !mathml.is_empty() {
+                render_inline_nodes(mathml)
+            } else {
+                render_inline_nodes(html)
+            }
+        }
         _ => String::new(),
     }
 }
@@ -267,6 +329,7 @@ fn apply_accent(label: &str, base: &str) -> String {
         r"\overline" | r"\bar" => format!("‾({trimmed})"),
         r"\hat" | r"\widehat" => format!("^{trimmed}"),
         r"\tilde" | r"\widetilde" => format!("~{trimmed}"),
+        r"\vec" => format!("→({trimmed})"),
         _ => trimmed.to_owned(),
     }
 }

@@ -223,6 +223,28 @@ pub(super) fn tex_symbol(token: &str) -> Option<&'static str> {
         }
         r"\!" => Some(""),
 
+        // RaTeX/KaTeX internal macro expansion symbols
+        r"\@cdots" => Some("⋯"),
+        r"\@imath" => Some("ı"),
+        r"\@jmath" => Some("ȷ"),
+        r"\@not" => Some("̸"),
+        r"\@gvertneqq" => Some("≩"),
+        r"\@lvertneqq" => Some("≨"),
+        r"\@ngeqq" | r"\@ngeqslant" => Some("≱"),
+        r"\@nleqq" | r"\@nleqslant" => Some("≰"),
+        r"\@nshortmid" => Some("∤"),
+        r"\@nshortparallel" => Some("∦"),
+        r"\@nsubseteqq" => Some("⊈"),
+        r"\@nsupseteqq" => Some("⊉"),
+        r"\@ulcorner" => Some("⌜"),
+        r"\@urcorner" => Some("⌝"),
+        r"\@llcorner" => Some("⌞"),
+        r"\@lrcorner" => Some("⌟"),
+        r"\@varsubsetneq" => Some("⊊"),
+        r"\@varsubsetneqq" => Some("⫋"),
+        r"\@varsupsetneq" => Some("⊋"),
+        r"\@varsupsetneqq" => Some("⫌"),
+
         _ => None,
     }
 }
