@@ -2,7 +2,7 @@ mod rows;
 use rows::ImageSource;
 pub use rows::{ImageLayout, ImageSlotPosition, TextLines};
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use serde::{Deserialize, Serialize};
 
@@ -40,6 +40,15 @@ pub enum FontStyle {
     Normal,
     Bold,
     Italic,
+    Code,
+    CodeGutter,
+    CodeKeyword,
+    CodeType,
+    CodeString,
+    CodeNumber,
+    CodeComment,
+    CodeFunction,
+    CodeOperator,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -84,9 +93,14 @@ pub struct TextLayout {
     pub formatting: Vec<StyleSpan>,
     pub image_maps: BTreeMap<usize, String>,
     pub math_slots: Vec<MathSlot>,
+    pub code_rows: BTreeSet<usize>,
 }
 
 impl TextLayout {
+    pub fn is_code_row(&self, row: usize) -> bool {
+        self.code_rows.contains(&row)
+    }
+
     pub fn cells_on_row(&self, row: usize) -> &[SourceCell] {
         let start = self.source_cells.partition_point(|cell| cell.row < row);
         let end = self.source_cells.partition_point(|cell| cell.row <= row);
@@ -201,39 +215,6 @@ fn bullet_lines(text: &str, width: usize) -> RenderedParagraph {
     }
 }
 
-fn preformatted_lines(text: &str, width: usize) -> RenderedParagraph {
-    let inner_width = width.saturating_sub(6);
-    if !fits_prefixed_wrap(text, inner_width) {
-        return RenderedParagraph {
-            lines: split_preformatted(text)
-                .into_iter()
-                .flat_map(|line| wrap_text(line, width))
-                .collect(),
-            prefix_width: 0,
-        };
-    }
-    RenderedParagraph {
-        lines: split_preformatted(text)
-            .into_iter()
-            .flat_map(|line| wrap_text(line, inner_width))
-            .map(|line| format!("   {line}"))
-            .collect(),
-        prefix_width: 3,
-    }
-}
-
-fn split_preformatted(value: &str) -> Vec<&str> {
-    let mut lines = value
-        .split([
-            '\n', '\u{001c}', '\u{001d}', '\u{001e}', '\u{0085}', '\u{2028}', '\u{2029}',
-        ])
-        .collect::<Vec<_>>();
-    if lines.last() == Some(&"") {
-        lines.pop();
-    }
-    lines
-}
-
 fn paragraph_lines(
     paragraph: &Paragraph,
     text: &str,
@@ -247,7 +228,17 @@ fn paragraph_lines(
         },
         ParagraphRole::Indented => indented_lines(text, width),
         ParagraphRole::Bullet => bullet_lines(text, width),
-        ParagraphRole::Preformatted => preformatted_lines(text, width),
+        ParagraphRole::Code => {
+            let block = crate::document::code::render_code_block(
+                text,
+                paragraph.code_language.as_deref(),
+                width,
+            );
+            RenderedParagraph {
+                lines: block.lines,
+                prefix_width: block.prefix_bytes,
+            }
+        }
         ParagraphRole::Image => RenderedParagraph {
             lines: vec![center(text, width)],
             prefix_width: 0,
@@ -315,10 +306,8 @@ fn map_cells(mapping: CellMapping<'_>) -> Vec<SourceCell> {
     let mut cells = Vec::new();
     let mut cursor = 0;
     for (row_index, line) in mapping.rendered.iter().enumerate() {
-        let fragment = line
-            .get(mapping.indentation..)
-            .unwrap_or_default()
-            .trim_matches(python_whitespace);
+        let after_indent = line.get(mapping.indentation..).unwrap_or_default();
+        let fragment = after_indent.trim_matches(python_whitespace);
         if fragment.is_empty() {
             continue;
         }
@@ -328,7 +317,9 @@ fn map_cells(mapping: CellMapping<'_>) -> Vec<SourceCell> {
         else {
             continue;
         };
-        let fragment_col = line.find(fragment).unwrap_or_default();
+        let fragment_col = after_indent
+            .find(fragment)
+            .map_or(mapping.indentation, |offset| mapping.indentation + offset);
         let mut col = cell_width(&line[..fragment_col]);
         let mut position = mapping.projection.text[..location].chars().count();
         for cluster in graphemes(fragment) {
@@ -403,6 +394,7 @@ struct LayoutDraft {
     image_maps: BTreeMap<usize, String>,
     image_sources: Vec<ImageSource>,
     math_slots: Vec<MathSlot>,
+    code_rows: BTreeSet<usize>,
 }
 
 impl LayoutDraft {
@@ -422,6 +414,11 @@ impl LayoutDraft {
         for slot in &mut self.math_slots {
             slot.row = images.display_row(slot.row);
         }
+        let code_rows = self
+            .code_rows
+            .into_iter()
+            .map(|row| images.display_row(row))
+            .collect();
         TextLayout {
             content_id: self.content_id,
             text_lines: TextLines::new(self.text_lines, images, options.starting_row),
@@ -429,8 +426,16 @@ impl LayoutDraft {
             formatting: self.formatting,
             image_maps,
             math_slots: self.math_slots,
+            code_rows,
         }
     }
+}
+
+struct BlockStyle {
+    line: usize,
+    col_chars: usize,
+    len_chars: usize,
+    style: FontStyle,
 }
 
 pub fn layout_document(document: &ParsedDocument, options: LayoutOptions) -> TextLayout {
@@ -442,6 +447,7 @@ pub fn layout_document(document: &ParsedDocument, options: LayoutOptions) -> Tex
         image_maps: BTreeMap::new(),
         image_sources: Vec::new(),
         math_slots: Vec::new(),
+        code_rows: BTreeSet::new(),
     };
     let inline_images = options.image_rows > 1;
     for (index, paragraph) in document.paragraphs.iter().enumerate() {
@@ -453,16 +459,51 @@ pub fn layout_document(document: &ParsedDocument, options: LayoutOptions) -> Tex
             paragraph.source_start,
             &document.semantics.citations,
         );
-        let (lines, prefix_width, table_styles) = if paragraph.role == ParagraphRole::Table
+        let (lines, prefix_width, block_styles, code_line_count) = if paragraph.role
+            == ParagraphRole::Table
             && let Some(table) = paragraph.table.as_ref()
         {
             let mut rendered = crate::document::table::render_table(table, options.width);
+            let styles = rendered
+                .styles
+                .into_iter()
+                .map(|span| BlockStyle {
+                    line: span.line,
+                    col_chars: span.col_chars,
+                    len_chars: span.len_chars,
+                    style: span.style,
+                })
+                .collect();
             rendered.lines.push(String::new());
-            (rendered.lines, 0, rendered.styles)
+            (rendered.lines, 0, styles, 0)
+        } else if paragraph.role == ParagraphRole::Code {
+            let mut rendered = crate::document::code::render_code_block(
+                &projection.text,
+                paragraph.code_language.as_deref(),
+                options.width,
+            );
+            let code_line_count = rendered.lines.len();
+            let styles = rendered
+                .styles
+                .into_iter()
+                .map(|span| BlockStyle {
+                    line: span.line,
+                    col_chars: span.col_chars,
+                    len_chars: span.len_chars,
+                    style: span.style,
+                })
+                .collect();
+            rendered.lines.push(String::new());
+            (
+                rendered.lines,
+                rendered.prefix_bytes,
+                styles,
+                code_line_count,
+            )
         } else {
             let rendered =
                 paragraph_lines(paragraph, &projection.text, options.width, inline_images);
-            (rendered.lines, rendered.prefix_width, Vec::new())
+            (rendered.lines, rendered.prefix_width, Vec::new(), 0)
         };
         let first_row = options.starting_row + layout.text_lines.len();
         if paragraph.role == ParagraphRole::Heading {
@@ -499,10 +540,15 @@ pub fn layout_document(document: &ParsedDocument, options: LayoutOptions) -> Tex
                 rows: slot_rows,
                 latex: latex.clone(),
             });
-        } else if paragraph.role == ParagraphRole::Table {
+        } else if matches!(paragraph.role, ParagraphRole::Table | ParagraphRole::Code) {
+            if paragraph.role == ParagraphRole::Code {
+                layout
+                    .code_rows
+                    .extend(first_row..first_row + code_line_count);
+            }
             layout
                 .formatting
-                .extend(table_styles.into_iter().map(|span| StyleSpan {
+                .extend(block_styles.into_iter().map(|span| StyleSpan {
                     row: first_row + span.line,
                     col: span.col_chars,
                     n_letters: span.len_chars,
@@ -521,25 +567,23 @@ pub fn layout_document(document: &ParsedDocument, options: LayoutOptions) -> Tex
                 indentation: prefix_width,
             }));
         }
-        let left = if paragraph.role == ParagraphRole::Preformatted {
-            0
-        } else {
-            prefix_width
-        };
-        for span in document.styles.iter().filter(|span| span.row == index) {
-            let start = projection.display_offset(paragraph.source_start + span.col);
-            let end = projection.display_offset(paragraph.source_start + span.col + span.n_letters);
-            layout.formatting.extend(wrapped_styles(
-                &lines,
-                ParagraphStyle {
-                    row: index,
-                    col: start,
-                    n_letters: end.saturating_sub(start),
-                    style: span.style,
-                },
-                first_row,
-                left,
-            ));
+        if paragraph.role != ParagraphRole::Code {
+            for span in document.styles.iter().filter(|span| span.row == index) {
+                let start = projection.display_offset(paragraph.source_start + span.col);
+                let end =
+                    projection.display_offset(paragraph.source_start + span.col + span.n_letters);
+                layout.formatting.extend(wrapped_styles(
+                    &lines,
+                    ParagraphStyle {
+                        row: index,
+                        col: start,
+                        n_letters: end.saturating_sub(start),
+                        style: span.style,
+                    },
+                    first_row,
+                    prefix_width,
+                ));
+            }
         }
         layout.text_lines.extend(lines);
     }

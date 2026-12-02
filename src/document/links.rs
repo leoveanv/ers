@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::document::SourceDocument;
 use crate::document::html::HtmlTag;
-use crate::document::text::{Paragraph, normalize_paragraph, python_whitespace};
+use crate::document::text::{Paragraph, ParagraphRole, normalize_paragraph, python_whitespace};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TextLink {
@@ -246,8 +246,14 @@ fn citation_ranges(candidates: BTreeSet<(usize, usize)>, text: &str) -> Vec<Cita
 
 pub(crate) fn canonical_offset(position: CharacterPosition, paragraphs: &[Paragraph]) -> usize {
     let paragraph = &paragraphs[position.row];
-    paragraph.source_start
-        + normalize_paragraph(
+    let offset = if paragraph.role == ParagraphRole::Code {
+        crate::document::code::normalized_code_prefix_len(
+            &paragraph.raw_text,
+            position.col,
+            paragraph.text.chars().count(),
+        )
+    } else {
+        normalize_paragraph(
             &paragraph
                 .raw_text
                 .chars()
@@ -256,6 +262,8 @@ pub(crate) fn canonical_offset(position: CharacterPosition, paragraphs: &[Paragr
         )
         .chars()
         .count()
+    };
+    paragraph.source_start + offset
 }
 
 pub(crate) fn character_slice(text: &str, start: usize, end: usize) -> String {

@@ -15,6 +15,73 @@ fn color(value: i64) -> Color {
     u8::try_from(value).map_or(Color::Reset, Color::Indexed)
 }
 
+#[derive(Clone, Copy)]
+struct CodePalette {
+    block_fg: Color,
+    block_bg: Color,
+    inline_fg: Color,
+    inline_bg: Color,
+    gutter: Color,
+    keyword: Color,
+    ty: Color,
+    string: Color,
+    number: Color,
+    comment: Color,
+    function: Color,
+    operator: Color,
+}
+
+fn code_palette(color_scheme: usize) -> CodePalette {
+    if color_scheme == 2 {
+        CodePalette {
+            block_fg: Color::Indexed(236),
+            block_bg: Color::Indexed(252),
+            inline_fg: Color::Indexed(130),
+            inline_bg: Color::Indexed(252),
+            gutter: Color::Indexed(67),
+            keyword: Color::Indexed(127),
+            ty: Color::Indexed(25),
+            string: Color::Indexed(28),
+            number: Color::Indexed(130),
+            comment: Color::Indexed(244),
+            function: Color::Indexed(31),
+            operator: Color::Indexed(95),
+        }
+    } else {
+        CodePalette {
+            block_fg: Color::Indexed(252),
+            block_bg: Color::Indexed(236),
+            inline_fg: Color::Indexed(180),
+            inline_bg: Color::Indexed(236),
+            gutter: Color::Indexed(67),
+            keyword: Color::Indexed(176),
+            ty: Color::Indexed(110),
+            string: Color::Indexed(114),
+            number: Color::Indexed(215),
+            comment: Color::Indexed(244),
+            function: Color::Indexed(74),
+            operator: Color::Indexed(180),
+        }
+    }
+}
+
+fn apply_font_style(style: Style, font: FontStyle, palette: &CodePalette) -> Style {
+    match font {
+        FontStyle::Normal => style,
+        FontStyle::Bold => style.add_modifier(Modifier::BOLD),
+        FontStyle::Italic => style.add_modifier(Modifier::ITALIC),
+        FontStyle::Code => style.fg(palette.inline_fg).bg(palette.inline_bg),
+        FontStyle::CodeGutter => style.fg(palette.gutter),
+        FontStyle::CodeKeyword => style.fg(palette.keyword),
+        FontStyle::CodeType => style.fg(palette.ty),
+        FontStyle::CodeString => style.fg(palette.string),
+        FontStyle::CodeNumber => style.fg(palette.number),
+        FontStyle::CodeComment => style.fg(palette.comment).add_modifier(Modifier::ITALIC),
+        FontStyle::CodeFunction => style.fg(palette.function),
+        FontStyle::CodeOperator => style.fg(palette.operator),
+    }
+}
+
 pub(super) fn base_style(model: &ReaderModel) -> Style {
     let settings = &model.view().configuration.settings;
     let (foreground, background) = match model.view().color_scheme {
@@ -225,6 +292,24 @@ fn draw_row(frame: &mut Frame<'_>, paint: RowPaint<'_>) {
         highlights,
         links,
     } = paint;
+    let palette = code_palette(model.view().color_scheme);
+    let is_code_row = document.layout.is_code_row(row);
+    let row_base = if is_code_row {
+        base.fg(palette.block_fg).bg(palette.block_bg)
+    } else {
+        base
+    };
+    if is_code_row && (y as usize) < frame.area().height as usize {
+        let tint_width = model
+            .view()
+            .width
+            .min((frame.area().width as usize).saturating_sub(x as usize));
+        if tint_width > 0 {
+            frame
+                .buffer_mut()
+                .set_style(Rect::new(x, y, tint_width as u16, 1), row_base);
+        }
+    }
     let line_width = cell_width(line);
     let active_document = document.index == model.view().rendered.index;
     let zero_marker = if active_document {
@@ -236,17 +321,13 @@ fn draw_row(frame: &mut Frame<'_>, paint: RowPaint<'_>) {
     let mut character_offset = 0;
     for cluster in graphemes(line) {
         let width = cell_width(cluster);
-        let mut style = base;
+        let mut style = row_base;
         for span in document.styles_on_row(row).iter().filter(|span| {
             span.row == row
                 && character_offset >= span.col
                 && character_offset < span.col + span.n_letters
         }) {
-            style = style.add_modifier(match span.style {
-                FontStyle::Bold => Modifier::BOLD,
-                FontStyle::Italic => Modifier::ITALIC,
-                FontStyle::Normal => Modifier::empty(),
-            });
+            style = apply_font_style(style, span.style, &palette);
         }
         if let Some(cell) = document
             .layout
@@ -304,5 +385,80 @@ fn draw_row(frame: &mut Frame<'_>, paint: RowPaint<'_>) {
             1,
             base.add_modifier(Modifier::REVERSED | Modifier::BOLD),
         );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::app::{BookInfo, ReaderSession, Viewport};
+    use crate::book::BookMetadata;
+    use crate::configuration::Configuration;
+    use crate::document::RenderedDocument;
+    use crate::document::text::parse_document;
+    use crate::reading::ReadingState;
+    use ratatui::Terminal;
+    use ratatui::backend::TestBackend;
+    use std::sync::Arc;
+
+    #[test]
+    fn renders_code_block_tint_gutter_syntax_and_inline_code() {
+        let html = r#"<p>Use <code>mean(x)</code> here.</p>
+<pre><code class="language-rust">fn add(a: i32) -> i32 {
+    a + 1
+}</code></pre>"#;
+        let parsed = parse_document("ch1.xhtml", html).unwrap();
+        let width = 30;
+        let info = BookInfo {
+            path: "/synthetic/book.epub".into(),
+            metadata: BookMetadata::default(),
+            contents: vec!["ch1.xhtml".into()].into(),
+            toc: Vec::new(),
+            annotations: Vec::new(),
+            annotations_enabled: true,
+            bookmarks: Vec::new(),
+        };
+        let model = ReaderModel::new(
+            ReaderSession {
+                info: Arc::new(info),
+                rendered: Arc::new(RenderedDocument::new(0, parsed, width)),
+                position: ReadingState {
+                    content_id: "ch1.xhtml".into(),
+                    textwidth: width,
+                    offset: 0,
+                    screen_row: 0,
+                },
+                configuration: Configuration::default(),
+            },
+            Viewport {
+                columns: 40,
+                rows: 12,
+            },
+        );
+        let mut terminal = Terminal::new(TestBackend::new(40, 12)).unwrap();
+        terminal
+            .draw(|frame| draw(frame, Some(&model), None))
+            .unwrap();
+        let buffer = terminal.backend().buffer();
+        let geometry = reading_geometry(&model, 40);
+        let left = geometry.reading_x as u16;
+        let palette = code_palette(model.view().color_scheme);
+
+        // Row 0: inline code mean(x) starts at column 4 ("Use ")
+        assert_eq!(buffer[(left + 4, 0)].symbol(), "m");
+        assert_eq!(buffer[(left + 4, 0)].fg, palette.inline_fg);
+        assert_eq!(buffer[(left + 4, 0)].bg, palette.inline_bg);
+
+        // Row 2: first line of code block (│ fn add(a: i32) -> i32 {)
+        assert_eq!(buffer[(left, 2)].symbol(), "│");
+        assert_eq!(buffer[(left, 2)].fg, palette.gutter);
+        assert_eq!(buffer[(left, 2)].bg, palette.block_bg);
+        assert_eq!(buffer[(left + 2, 2)].symbol(), "f");
+        assert_eq!(buffer[(left + 2, 2)].fg, palette.keyword);
+        assert_eq!(buffer[(left + 2, 2)].bg, palette.block_bg);
+        // Trailing cell inside reading width is still tinted
+        assert_eq!(buffer[(left + width as u16 - 1, 2)].bg, palette.block_bg);
+        // Blank separator row after code block is not tinted
+        assert_ne!(buffer[(left, 5)].bg, palette.block_bg);
     }
 }

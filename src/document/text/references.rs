@@ -18,6 +18,7 @@ struct OpenPage {
     index: usize,
     tag: String,
     depth: usize,
+    hidden_text: String,
 }
 
 #[derive(Default)]
@@ -87,6 +88,7 @@ impl ReferenceMetadata {
                     index: self.pages.len(),
                     tag: tag.name.clone(),
                     depth: self.depths.get(&tag.name).copied().unwrap_or(0),
+                    hidden_text: String::new(),
                 });
             }
             self.pages.push(PageMark {
@@ -95,6 +97,15 @@ impl ReferenceMetadata {
             });
         }
         Ok(())
+    }
+
+    pub fn push_hidden_text(&mut self, text: &str) {
+        if self.open_pages.is_empty() || text.is_empty() {
+            return;
+        }
+        for page in &mut self.open_pages {
+            page.hidden_text.push_str(text);
+        }
     }
 
     pub fn end(&mut self, tag: &str, paragraphs: &[RawParagraph]) {
@@ -111,7 +122,9 @@ impl ReferenceMetadata {
         for page in &self.open_pages {
             if page.tag == tag && page.depth == depth {
                 let marker = &mut self.pages[page.index];
-                marker.label = clean_page_label(&text_since(paragraphs, marker.start));
+                let visible = text_since(paragraphs, marker.start);
+                marker.label =
+                    clean_page_label(&visible).or_else(|| clean_page_label(&page.hidden_text));
             }
         }
         self.open_pages

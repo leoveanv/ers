@@ -857,10 +857,10 @@
       "name": "preformatted",
       "html": "<pre> a\tb\r\nc\n  d\u000b\f</pre>",
       "paragraphs": [
-        "a       b \nc\n  d  ",
+        " a  b\nc\n  d  ",
         ""
       ],
-      "canonical": "a       b \nc\n  d  \n"
+      "canonical": " a  b\nc\n  d  \n"
     },
     {
       "name": "unicode",

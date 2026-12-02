@@ -12779,11 +12779,11 @@
     "width": 16,
     "starting_row": 0,
     "text_lines": [
-      "   a       b",
-      "   c",
-      "     d long-",
-      "   enough-",
-      "   word text",
+      "│  a  b",
+      "│ c",
+      "│   d long-",
+      "│ enough-word ",
+      "│ text  ",
       "",
       "",
       "      ***       "
@@ -12791,8 +12791,8 @@
     "source_cells": [
       {
         "content_id": "chapter.xhtml",
-        "start": 0,
-        "end": 1,
+        "start": 1,
+        "end": 2,
         "row": 0,
         "col": 3,
         "width": 1,
@@ -12800,19 +12800,10 @@
       },
       {
         "content_id": "chapter.xhtml",
-        "start": 1,
-        "end": 2,
-        "row": 0,
-        "col": 4,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
         "start": 2,
         "end": 3,
         "row": 0,
-        "col": 5,
+        "col": 4,
         "width": 1,
         "text": " "
       },
@@ -12821,7 +12812,7 @@
         "start": 3,
         "end": 4,
         "row": 0,
-        "col": 6,
+        "col": 5,
         "width": 1,
         "text": " "
       },
@@ -12830,264 +12821,250 @@
         "start": 4,
         "end": 5,
         "row": 0,
-        "col": 7,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 5,
-        "end": 6,
-        "row": 0,
-        "col": 8,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 6,
-        "end": 7,
-        "row": 0,
-        "col": 9,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 7,
-        "end": 8,
-        "row": 0,
-        "col": 10,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 8,
-        "end": 9,
-        "row": 0,
-        "col": 11,
+        "col": 6,
         "width": 1,
         "text": "b"
       },
       {
         "content_id": "chapter.xhtml",
-        "start": 11,
-        "end": 12,
+        "start": 6,
+        "end": 7,
         "row": 1,
-        "col": 3,
+        "col": 2,
         "width": 1,
         "text": "c"
+      },
+      {
+        "content_id": "chapter.xhtml",
+        "start": 10,
+        "end": 11,
+        "row": 2,
+        "col": 4,
+        "width": 1,
+        "text": "d"
+      },
+      {
+        "content_id": "chapter.xhtml",
+        "start": 11,
+        "end": 12,
+        "row": 2,
+        "col": 5,
+        "width": 1,
+        "text": " "
+      },
+      {
+        "content_id": "chapter.xhtml",
+        "start": 12,
+        "end": 13,
+        "row": 2,
+        "col": 6,
+        "width": 1,
+        "text": "l"
+      },
+      {
+        "content_id": "chapter.xhtml",
+        "start": 13,
+        "end": 14,
+        "row": 2,
+        "col": 7,
+        "width": 1,
+        "text": "o"
+      },
+      {
+        "content_id": "chapter.xhtml",
+        "start": 14,
+        "end": 15,
+        "row": 2,
+        "col": 8,
+        "width": 1,
+        "text": "n"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 15,
         "end": 16,
         "row": 2,
-        "col": 5,
+        "col": 9,
         "width": 1,
-        "text": "d"
+        "text": "g"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 16,
         "end": 17,
         "row": 2,
-        "col": 6,
+        "col": 10,
         "width": 1,
-        "text": " "
+        "text": "-"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 17,
         "end": 18,
-        "row": 2,
-        "col": 7,
+        "row": 3,
+        "col": 2,
         "width": 1,
-        "text": "l"
+        "text": "e"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 18,
         "end": 19,
-        "row": 2,
-        "col": 8,
-        "width": 1,
-        "text": "o"
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 19,
-        "end": 20,
-        "row": 2,
-        "col": 9,
+        "row": 3,
+        "col": 3,
         "width": 1,
         "text": "n"
       },
       {
         "content_id": "chapter.xhtml",
+        "start": 19,
+        "end": 20,
+        "row": 3,
+        "col": 4,
+        "width": 1,
+        "text": "o"
+      },
+      {
+        "content_id": "chapter.xhtml",
         "start": 20,
         "end": 21,
-        "row": 2,
-        "col": 10,
+        "row": 3,
+        "col": 5,
         "width": 1,
-        "text": "g"
+        "text": "u"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 21,
         "end": 22,
-        "row": 2,
-        "col": 11,
+        "row": 3,
+        "col": 6,
         "width": 1,
-        "text": "-"
+        "text": "g"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 22,
         "end": 23,
         "row": 3,
-        "col": 3,
+        "col": 7,
         "width": 1,
-        "text": "e"
+        "text": "h"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 23,
         "end": 24,
         "row": 3,
-        "col": 4,
+        "col": 8,
         "width": 1,
-        "text": "n"
+        "text": "-"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 24,
         "end": 25,
         "row": 3,
-        "col": 5,
+        "col": 9,
         "width": 1,
-        "text": "o"
+        "text": "w"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 25,
         "end": 26,
         "row": 3,
-        "col": 6,
+        "col": 10,
         "width": 1,
-        "text": "u"
+        "text": "o"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 26,
         "end": 27,
         "row": 3,
-        "col": 7,
+        "col": 11,
         "width": 1,
-        "text": "g"
+        "text": "r"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 27,
         "end": 28,
         "row": 3,
-        "col": 8,
+        "col": 12,
         "width": 1,
-        "text": "h"
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 28,
-        "end": 29,
-        "row": 3,
-        "col": 9,
-        "width": 1,
-        "text": "-"
+        "text": "d"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 29,
         "end": 30,
         "row": 4,
-        "col": 3,
+        "col": 2,
         "width": 1,
-        "text": "w"
+        "text": "t"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 30,
         "end": 31,
         "row": 4,
-        "col": 4,
+        "col": 3,
         "width": 1,
-        "text": "o"
+        "text": "e"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 31,
         "end": 32,
         "row": 4,
-        "col": 5,
+        "col": 4,
         "width": 1,
-        "text": "r"
+        "text": "x"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 32,
         "end": 33,
         "row": 4,
-        "col": 6,
-        "width": 1,
-        "text": "d"
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 33,
-        "end": 34,
-        "row": 4,
-        "col": 7,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 34,
-        "end": 35,
-        "row": 4,
-        "col": 8,
-        "width": 1,
-        "text": "t"
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 35,
-        "end": 36,
-        "row": 4,
-        "col": 9,
-        "width": 1,
-        "text": "e"
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 36,
-        "end": 37,
-        "row": 4,
-        "col": 10,
-        "width": 1,
-        "text": "x"
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 37,
-        "end": 38,
-        "row": 4,
-        "col": 11,
+        "col": 5,
         "width": 1,
         "text": "t"
       }
     ],
-    "formatting": [],
+    "formatting": [
+      {
+        "row": 0,
+        "col": 0,
+        "n_letters": 1,
+        "style": "CodeGutter"
+      },
+      {
+        "row": 1,
+        "col": 0,
+        "n_letters": 1,
+        "style": "CodeGutter"
+      },
+      {
+        "row": 2,
+        "col": 0,
+        "n_letters": 1,
+        "style": "CodeGutter"
+      },
+      {
+        "row": 3,
+        "col": 0,
+        "n_letters": 1,
+        "style": "CodeGutter"
+      },
+      {
+        "row": 4,
+        "col": 0,
+        "n_letters": 1,
+        "style": "CodeGutter"
+      }
+    ],
     "image_maps": {},
     "links": [],
     "anchors": []
@@ -13098,11 +13075,11 @@
     "width": 16,
     "starting_row": 5,
     "text_lines": [
-      "   a       b",
-      "   c",
-      "     d long-",
-      "   enough-",
-      "   word text",
+      "│  a  b",
+      "│ c",
+      "│   d long-",
+      "│ enough-word ",
+      "│ text  ",
       "",
       "",
       "      ***       "
@@ -13110,8 +13087,8 @@
     "source_cells": [
       {
         "content_id": "chapter.xhtml",
-        "start": 0,
-        "end": 1,
+        "start": 1,
+        "end": 2,
         "row": 5,
         "col": 3,
         "width": 1,
@@ -13119,19 +13096,10 @@
       },
       {
         "content_id": "chapter.xhtml",
-        "start": 1,
-        "end": 2,
-        "row": 5,
-        "col": 4,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
         "start": 2,
         "end": 3,
         "row": 5,
-        "col": 5,
+        "col": 4,
         "width": 1,
         "text": " "
       },
@@ -13140,7 +13108,7 @@
         "start": 3,
         "end": 4,
         "row": 5,
-        "col": 6,
+        "col": 5,
         "width": 1,
         "text": " "
       },
@@ -13149,264 +13117,250 @@
         "start": 4,
         "end": 5,
         "row": 5,
-        "col": 7,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 5,
-        "end": 6,
-        "row": 5,
-        "col": 8,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 6,
-        "end": 7,
-        "row": 5,
-        "col": 9,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 7,
-        "end": 8,
-        "row": 5,
-        "col": 10,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 8,
-        "end": 9,
-        "row": 5,
-        "col": 11,
+        "col": 6,
         "width": 1,
         "text": "b"
       },
       {
         "content_id": "chapter.xhtml",
-        "start": 11,
-        "end": 12,
+        "start": 6,
+        "end": 7,
         "row": 6,
-        "col": 3,
+        "col": 2,
         "width": 1,
         "text": "c"
+      },
+      {
+        "content_id": "chapter.xhtml",
+        "start": 10,
+        "end": 11,
+        "row": 7,
+        "col": 4,
+        "width": 1,
+        "text": "d"
+      },
+      {
+        "content_id": "chapter.xhtml",
+        "start": 11,
+        "end": 12,
+        "row": 7,
+        "col": 5,
+        "width": 1,
+        "text": " "
+      },
+      {
+        "content_id": "chapter.xhtml",
+        "start": 12,
+        "end": 13,
+        "row": 7,
+        "col": 6,
+        "width": 1,
+        "text": "l"
+      },
+      {
+        "content_id": "chapter.xhtml",
+        "start": 13,
+        "end": 14,
+        "row": 7,
+        "col": 7,
+        "width": 1,
+        "text": "o"
+      },
+      {
+        "content_id": "chapter.xhtml",
+        "start": 14,
+        "end": 15,
+        "row": 7,
+        "col": 8,
+        "width": 1,
+        "text": "n"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 15,
         "end": 16,
         "row": 7,
-        "col": 5,
+        "col": 9,
         "width": 1,
-        "text": "d"
+        "text": "g"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 16,
         "end": 17,
         "row": 7,
-        "col": 6,
+        "col": 10,
         "width": 1,
-        "text": " "
+        "text": "-"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 17,
         "end": 18,
-        "row": 7,
-        "col": 7,
+        "row": 8,
+        "col": 2,
         "width": 1,
-        "text": "l"
+        "text": "e"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 18,
         "end": 19,
-        "row": 7,
-        "col": 8,
-        "width": 1,
-        "text": "o"
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 19,
-        "end": 20,
-        "row": 7,
-        "col": 9,
+        "row": 8,
+        "col": 3,
         "width": 1,
         "text": "n"
       },
       {
         "content_id": "chapter.xhtml",
+        "start": 19,
+        "end": 20,
+        "row": 8,
+        "col": 4,
+        "width": 1,
+        "text": "o"
+      },
+      {
+        "content_id": "chapter.xhtml",
         "start": 20,
         "end": 21,
-        "row": 7,
-        "col": 10,
+        "row": 8,
+        "col": 5,
         "width": 1,
-        "text": "g"
+        "text": "u"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 21,
         "end": 22,
-        "row": 7,
-        "col": 11,
+        "row": 8,
+        "col": 6,
         "width": 1,
-        "text": "-"
+        "text": "g"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 22,
         "end": 23,
         "row": 8,
-        "col": 3,
+        "col": 7,
         "width": 1,
-        "text": "e"
+        "text": "h"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 23,
         "end": 24,
         "row": 8,
-        "col": 4,
+        "col": 8,
         "width": 1,
-        "text": "n"
+        "text": "-"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 24,
         "end": 25,
         "row": 8,
-        "col": 5,
+        "col": 9,
         "width": 1,
-        "text": "o"
+        "text": "w"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 25,
         "end": 26,
         "row": 8,
-        "col": 6,
+        "col": 10,
         "width": 1,
-        "text": "u"
+        "text": "o"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 26,
         "end": 27,
         "row": 8,
-        "col": 7,
+        "col": 11,
         "width": 1,
-        "text": "g"
+        "text": "r"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 27,
         "end": 28,
         "row": 8,
-        "col": 8,
+        "col": 12,
         "width": 1,
-        "text": "h"
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 28,
-        "end": 29,
-        "row": 8,
-        "col": 9,
-        "width": 1,
-        "text": "-"
+        "text": "d"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 29,
         "end": 30,
         "row": 9,
-        "col": 3,
+        "col": 2,
         "width": 1,
-        "text": "w"
+        "text": "t"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 30,
         "end": 31,
         "row": 9,
-        "col": 4,
+        "col": 3,
         "width": 1,
-        "text": "o"
+        "text": "e"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 31,
         "end": 32,
         "row": 9,
-        "col": 5,
+        "col": 4,
         "width": 1,
-        "text": "r"
+        "text": "x"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 32,
         "end": 33,
         "row": 9,
-        "col": 6,
-        "width": 1,
-        "text": "d"
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 33,
-        "end": 34,
-        "row": 9,
-        "col": 7,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 34,
-        "end": 35,
-        "row": 9,
-        "col": 8,
-        "width": 1,
-        "text": "t"
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 35,
-        "end": 36,
-        "row": 9,
-        "col": 9,
-        "width": 1,
-        "text": "e"
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 36,
-        "end": 37,
-        "row": 9,
-        "col": 10,
-        "width": 1,
-        "text": "x"
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 37,
-        "end": 38,
-        "row": 9,
-        "col": 11,
+        "col": 5,
         "width": 1,
         "text": "t"
       }
     ],
-    "formatting": [],
+    "formatting": [
+      {
+        "row": 5,
+        "col": 0,
+        "n_letters": 1,
+        "style": "CodeGutter"
+      },
+      {
+        "row": 6,
+        "col": 0,
+        "n_letters": 1,
+        "style": "CodeGutter"
+      },
+      {
+        "row": 7,
+        "col": 0,
+        "n_letters": 1,
+        "style": "CodeGutter"
+      },
+      {
+        "row": 8,
+        "col": 0,
+        "n_letters": 1,
+        "style": "CodeGutter"
+      },
+      {
+        "row": 9,
+        "col": 0,
+        "n_letters": 1,
+        "style": "CodeGutter"
+      }
+    ],
     "image_maps": {},
     "links": [],
     "anchors": []
@@ -13417,9 +13371,9 @@
     "width": 40,
     "starting_row": 0,
     "text_lines": [
-      "   a       b",
-      "   c",
-      "     d long-enough-word text",
+      "│  a  b",
+      "│ c",
+      "│   d long-enough-word text  ",
       "",
       "",
       "                  ***                   "
@@ -13427,8 +13381,8 @@
     "source_cells": [
       {
         "content_id": "chapter.xhtml",
-        "start": 0,
-        "end": 1,
+        "start": 1,
+        "end": 2,
         "row": 0,
         "col": 3,
         "width": 1,
@@ -13436,19 +13390,10 @@
       },
       {
         "content_id": "chapter.xhtml",
-        "start": 1,
-        "end": 2,
-        "row": 0,
-        "col": 4,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
         "start": 2,
         "end": 3,
         "row": 0,
-        "col": 5,
+        "col": 4,
         "width": 1,
         "text": " "
       },
@@ -13457,7 +13402,7 @@
         "start": 3,
         "end": 4,
         "row": 0,
-        "col": 6,
+        "col": 5,
         "width": 1,
         "text": " "
       },
@@ -13466,264 +13411,247 @@
         "start": 4,
         "end": 5,
         "row": 0,
-        "col": 7,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 5,
-        "end": 6,
-        "row": 0,
-        "col": 8,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 6,
-        "end": 7,
-        "row": 0,
-        "col": 9,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 7,
-        "end": 8,
-        "row": 0,
-        "col": 10,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 8,
-        "end": 9,
-        "row": 0,
-        "col": 11,
+        "col": 6,
         "width": 1,
         "text": "b"
       },
       {
         "content_id": "chapter.xhtml",
-        "start": 11,
-        "end": 12,
+        "start": 6,
+        "end": 7,
         "row": 1,
-        "col": 3,
+        "col": 2,
         "width": 1,
         "text": "c"
+      },
+      {
+        "content_id": "chapter.xhtml",
+        "start": 10,
+        "end": 11,
+        "row": 2,
+        "col": 4,
+        "width": 1,
+        "text": "d"
+      },
+      {
+        "content_id": "chapter.xhtml",
+        "start": 11,
+        "end": 12,
+        "row": 2,
+        "col": 5,
+        "width": 1,
+        "text": " "
+      },
+      {
+        "content_id": "chapter.xhtml",
+        "start": 12,
+        "end": 13,
+        "row": 2,
+        "col": 6,
+        "width": 1,
+        "text": "l"
+      },
+      {
+        "content_id": "chapter.xhtml",
+        "start": 13,
+        "end": 14,
+        "row": 2,
+        "col": 7,
+        "width": 1,
+        "text": "o"
+      },
+      {
+        "content_id": "chapter.xhtml",
+        "start": 14,
+        "end": 15,
+        "row": 2,
+        "col": 8,
+        "width": 1,
+        "text": "n"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 15,
         "end": 16,
         "row": 2,
-        "col": 5,
+        "col": 9,
         "width": 1,
-        "text": "d"
+        "text": "g"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 16,
         "end": 17,
         "row": 2,
-        "col": 6,
+        "col": 10,
         "width": 1,
-        "text": " "
+        "text": "-"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 17,
         "end": 18,
         "row": 2,
-        "col": 7,
+        "col": 11,
         "width": 1,
-        "text": "l"
+        "text": "e"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 18,
         "end": 19,
         "row": 2,
-        "col": 8,
+        "col": 12,
         "width": 1,
-        "text": "o"
+        "text": "n"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 19,
         "end": 20,
         "row": 2,
-        "col": 9,
+        "col": 13,
         "width": 1,
-        "text": "n"
+        "text": "o"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 20,
         "end": 21,
         "row": 2,
-        "col": 10,
+        "col": 14,
         "width": 1,
-        "text": "g"
+        "text": "u"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 21,
         "end": 22,
         "row": 2,
-        "col": 11,
+        "col": 15,
         "width": 1,
-        "text": "-"
+        "text": "g"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 22,
         "end": 23,
         "row": 2,
-        "col": 12,
+        "col": 16,
         "width": 1,
-        "text": "e"
+        "text": "h"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 23,
         "end": 24,
         "row": 2,
-        "col": 13,
+        "col": 17,
         "width": 1,
-        "text": "n"
+        "text": "-"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 24,
         "end": 25,
         "row": 2,
-        "col": 14,
+        "col": 18,
         "width": 1,
-        "text": "o"
+        "text": "w"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 25,
         "end": 26,
         "row": 2,
-        "col": 15,
+        "col": 19,
         "width": 1,
-        "text": "u"
+        "text": "o"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 26,
         "end": 27,
         "row": 2,
-        "col": 16,
+        "col": 20,
         "width": 1,
-        "text": "g"
+        "text": "r"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 27,
         "end": 28,
         "row": 2,
-        "col": 17,
+        "col": 21,
         "width": 1,
-        "text": "h"
+        "text": "d"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 28,
         "end": 29,
         "row": 2,
-        "col": 18,
+        "col": 22,
         "width": 1,
-        "text": "-"
+        "text": " "
       },
       {
         "content_id": "chapter.xhtml",
         "start": 29,
         "end": 30,
         "row": 2,
-        "col": 19,
+        "col": 23,
         "width": 1,
-        "text": "w"
+        "text": "t"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 30,
         "end": 31,
         "row": 2,
-        "col": 20,
+        "col": 24,
         "width": 1,
-        "text": "o"
+        "text": "e"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 31,
         "end": 32,
         "row": 2,
-        "col": 21,
+        "col": 25,
         "width": 1,
-        "text": "r"
+        "text": "x"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 32,
         "end": 33,
         "row": 2,
-        "col": 22,
-        "width": 1,
-        "text": "d"
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 33,
-        "end": 34,
-        "row": 2,
-        "col": 23,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 34,
-        "end": 35,
-        "row": 2,
-        "col": 24,
-        "width": 1,
-        "text": "t"
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 35,
-        "end": 36,
-        "row": 2,
-        "col": 25,
-        "width": 1,
-        "text": "e"
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 36,
-        "end": 37,
-        "row": 2,
         "col": 26,
-        "width": 1,
-        "text": "x"
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 37,
-        "end": 38,
-        "row": 2,
-        "col": 27,
         "width": 1,
         "text": "t"
       }
     ],
-    "formatting": [],
+    "formatting": [
+      {
+        "row": 0,
+        "col": 0,
+        "n_letters": 1,
+        "style": "CodeGutter"
+      },
+      {
+        "row": 1,
+        "col": 0,
+        "n_letters": 1,
+        "style": "CodeGutter"
+      },
+      {
+        "row": 2,
+        "col": 0,
+        "n_letters": 1,
+        "style": "CodeGutter"
+      }
+    ],
     "image_maps": {},
     "links": [],
     "anchors": []
@@ -13734,9 +13662,9 @@
     "width": 40,
     "starting_row": 5,
     "text_lines": [
-      "   a       b",
-      "   c",
-      "     d long-enough-word text",
+      "│  a  b",
+      "│ c",
+      "│   d long-enough-word text  ",
       "",
       "",
       "                  ***                   "
@@ -13744,8 +13672,8 @@
     "source_cells": [
       {
         "content_id": "chapter.xhtml",
-        "start": 0,
-        "end": 1,
+        "start": 1,
+        "end": 2,
         "row": 5,
         "col": 3,
         "width": 1,
@@ -13753,19 +13681,10 @@
       },
       {
         "content_id": "chapter.xhtml",
-        "start": 1,
-        "end": 2,
-        "row": 5,
-        "col": 4,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
         "start": 2,
         "end": 3,
         "row": 5,
-        "col": 5,
+        "col": 4,
         "width": 1,
         "text": " "
       },
@@ -13774,7 +13693,7 @@
         "start": 3,
         "end": 4,
         "row": 5,
-        "col": 6,
+        "col": 5,
         "width": 1,
         "text": " "
       },
@@ -13783,264 +13702,247 @@
         "start": 4,
         "end": 5,
         "row": 5,
-        "col": 7,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 5,
-        "end": 6,
-        "row": 5,
-        "col": 8,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 6,
-        "end": 7,
-        "row": 5,
-        "col": 9,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 7,
-        "end": 8,
-        "row": 5,
-        "col": 10,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 8,
-        "end": 9,
-        "row": 5,
-        "col": 11,
+        "col": 6,
         "width": 1,
         "text": "b"
       },
       {
         "content_id": "chapter.xhtml",
-        "start": 11,
-        "end": 12,
+        "start": 6,
+        "end": 7,
         "row": 6,
-        "col": 3,
+        "col": 2,
         "width": 1,
         "text": "c"
+      },
+      {
+        "content_id": "chapter.xhtml",
+        "start": 10,
+        "end": 11,
+        "row": 7,
+        "col": 4,
+        "width": 1,
+        "text": "d"
+      },
+      {
+        "content_id": "chapter.xhtml",
+        "start": 11,
+        "end": 12,
+        "row": 7,
+        "col": 5,
+        "width": 1,
+        "text": " "
+      },
+      {
+        "content_id": "chapter.xhtml",
+        "start": 12,
+        "end": 13,
+        "row": 7,
+        "col": 6,
+        "width": 1,
+        "text": "l"
+      },
+      {
+        "content_id": "chapter.xhtml",
+        "start": 13,
+        "end": 14,
+        "row": 7,
+        "col": 7,
+        "width": 1,
+        "text": "o"
+      },
+      {
+        "content_id": "chapter.xhtml",
+        "start": 14,
+        "end": 15,
+        "row": 7,
+        "col": 8,
+        "width": 1,
+        "text": "n"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 15,
         "end": 16,
         "row": 7,
-        "col": 5,
+        "col": 9,
         "width": 1,
-        "text": "d"
+        "text": "g"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 16,
         "end": 17,
         "row": 7,
-        "col": 6,
+        "col": 10,
         "width": 1,
-        "text": " "
+        "text": "-"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 17,
         "end": 18,
         "row": 7,
-        "col": 7,
+        "col": 11,
         "width": 1,
-        "text": "l"
+        "text": "e"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 18,
         "end": 19,
         "row": 7,
-        "col": 8,
+        "col": 12,
         "width": 1,
-        "text": "o"
+        "text": "n"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 19,
         "end": 20,
         "row": 7,
-        "col": 9,
+        "col": 13,
         "width": 1,
-        "text": "n"
+        "text": "o"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 20,
         "end": 21,
         "row": 7,
-        "col": 10,
+        "col": 14,
         "width": 1,
-        "text": "g"
+        "text": "u"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 21,
         "end": 22,
         "row": 7,
-        "col": 11,
+        "col": 15,
         "width": 1,
-        "text": "-"
+        "text": "g"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 22,
         "end": 23,
         "row": 7,
-        "col": 12,
+        "col": 16,
         "width": 1,
-        "text": "e"
+        "text": "h"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 23,
         "end": 24,
         "row": 7,
-        "col": 13,
+        "col": 17,
         "width": 1,
-        "text": "n"
+        "text": "-"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 24,
         "end": 25,
         "row": 7,
-        "col": 14,
+        "col": 18,
         "width": 1,
-        "text": "o"
+        "text": "w"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 25,
         "end": 26,
         "row": 7,
-        "col": 15,
+        "col": 19,
         "width": 1,
-        "text": "u"
+        "text": "o"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 26,
         "end": 27,
         "row": 7,
-        "col": 16,
+        "col": 20,
         "width": 1,
-        "text": "g"
+        "text": "r"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 27,
         "end": 28,
         "row": 7,
-        "col": 17,
+        "col": 21,
         "width": 1,
-        "text": "h"
+        "text": "d"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 28,
         "end": 29,
         "row": 7,
-        "col": 18,
+        "col": 22,
         "width": 1,
-        "text": "-"
+        "text": " "
       },
       {
         "content_id": "chapter.xhtml",
         "start": 29,
         "end": 30,
         "row": 7,
-        "col": 19,
+        "col": 23,
         "width": 1,
-        "text": "w"
+        "text": "t"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 30,
         "end": 31,
         "row": 7,
-        "col": 20,
+        "col": 24,
         "width": 1,
-        "text": "o"
+        "text": "e"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 31,
         "end": 32,
         "row": 7,
-        "col": 21,
+        "col": 25,
         "width": 1,
-        "text": "r"
+        "text": "x"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 32,
         "end": 33,
         "row": 7,
-        "col": 22,
-        "width": 1,
-        "text": "d"
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 33,
-        "end": 34,
-        "row": 7,
-        "col": 23,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 34,
-        "end": 35,
-        "row": 7,
-        "col": 24,
-        "width": 1,
-        "text": "t"
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 35,
-        "end": 36,
-        "row": 7,
-        "col": 25,
-        "width": 1,
-        "text": "e"
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 36,
-        "end": 37,
-        "row": 7,
         "col": 26,
-        "width": 1,
-        "text": "x"
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 37,
-        "end": 38,
-        "row": 7,
-        "col": 27,
         "width": 1,
         "text": "t"
       }
     ],
-    "formatting": [],
+    "formatting": [
+      {
+        "row": 5,
+        "col": 0,
+        "n_letters": 1,
+        "style": "CodeGutter"
+      },
+      {
+        "row": 6,
+        "col": 0,
+        "n_letters": 1,
+        "style": "CodeGutter"
+      },
+      {
+        "row": 7,
+        "col": 0,
+        "n_letters": 1,
+        "style": "CodeGutter"
+      }
+    ],
     "image_maps": {},
     "links": [],
     "anchors": []
@@ -14051,9 +13953,9 @@
     "width": 81,
     "starting_row": 0,
     "text_lines": [
-      "   a       b",
-      "   c",
-      "     d long-enough-word text",
+      "│  a  b",
+      "│ c",
+      "│   d long-enough-word text  ",
       "",
       "",
       "                                       ***                                       "
@@ -14061,8 +13963,8 @@
     "source_cells": [
       {
         "content_id": "chapter.xhtml",
-        "start": 0,
-        "end": 1,
+        "start": 1,
+        "end": 2,
         "row": 0,
         "col": 3,
         "width": 1,
@@ -14070,19 +13972,10 @@
       },
       {
         "content_id": "chapter.xhtml",
-        "start": 1,
-        "end": 2,
-        "row": 0,
-        "col": 4,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
         "start": 2,
         "end": 3,
         "row": 0,
-        "col": 5,
+        "col": 4,
         "width": 1,
         "text": " "
       },
@@ -14091,7 +13984,7 @@
         "start": 3,
         "end": 4,
         "row": 0,
-        "col": 6,
+        "col": 5,
         "width": 1,
         "text": " "
       },
@@ -14100,264 +13993,247 @@
         "start": 4,
         "end": 5,
         "row": 0,
-        "col": 7,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 5,
-        "end": 6,
-        "row": 0,
-        "col": 8,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 6,
-        "end": 7,
-        "row": 0,
-        "col": 9,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 7,
-        "end": 8,
-        "row": 0,
-        "col": 10,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 8,
-        "end": 9,
-        "row": 0,
-        "col": 11,
+        "col": 6,
         "width": 1,
         "text": "b"
       },
       {
         "content_id": "chapter.xhtml",
-        "start": 11,
-        "end": 12,
+        "start": 6,
+        "end": 7,
         "row": 1,
-        "col": 3,
+        "col": 2,
         "width": 1,
         "text": "c"
+      },
+      {
+        "content_id": "chapter.xhtml",
+        "start": 10,
+        "end": 11,
+        "row": 2,
+        "col": 4,
+        "width": 1,
+        "text": "d"
+      },
+      {
+        "content_id": "chapter.xhtml",
+        "start": 11,
+        "end": 12,
+        "row": 2,
+        "col": 5,
+        "width": 1,
+        "text": " "
+      },
+      {
+        "content_id": "chapter.xhtml",
+        "start": 12,
+        "end": 13,
+        "row": 2,
+        "col": 6,
+        "width": 1,
+        "text": "l"
+      },
+      {
+        "content_id": "chapter.xhtml",
+        "start": 13,
+        "end": 14,
+        "row": 2,
+        "col": 7,
+        "width": 1,
+        "text": "o"
+      },
+      {
+        "content_id": "chapter.xhtml",
+        "start": 14,
+        "end": 15,
+        "row": 2,
+        "col": 8,
+        "width": 1,
+        "text": "n"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 15,
         "end": 16,
         "row": 2,
-        "col": 5,
+        "col": 9,
         "width": 1,
-        "text": "d"
+        "text": "g"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 16,
         "end": 17,
         "row": 2,
-        "col": 6,
+        "col": 10,
         "width": 1,
-        "text": " "
+        "text": "-"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 17,
         "end": 18,
         "row": 2,
-        "col": 7,
+        "col": 11,
         "width": 1,
-        "text": "l"
+        "text": "e"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 18,
         "end": 19,
         "row": 2,
-        "col": 8,
+        "col": 12,
         "width": 1,
-        "text": "o"
+        "text": "n"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 19,
         "end": 20,
         "row": 2,
-        "col": 9,
+        "col": 13,
         "width": 1,
-        "text": "n"
+        "text": "o"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 20,
         "end": 21,
         "row": 2,
-        "col": 10,
+        "col": 14,
         "width": 1,
-        "text": "g"
+        "text": "u"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 21,
         "end": 22,
         "row": 2,
-        "col": 11,
+        "col": 15,
         "width": 1,
-        "text": "-"
+        "text": "g"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 22,
         "end": 23,
         "row": 2,
-        "col": 12,
+        "col": 16,
         "width": 1,
-        "text": "e"
+        "text": "h"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 23,
         "end": 24,
         "row": 2,
-        "col": 13,
+        "col": 17,
         "width": 1,
-        "text": "n"
+        "text": "-"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 24,
         "end": 25,
         "row": 2,
-        "col": 14,
+        "col": 18,
         "width": 1,
-        "text": "o"
+        "text": "w"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 25,
         "end": 26,
         "row": 2,
-        "col": 15,
+        "col": 19,
         "width": 1,
-        "text": "u"
+        "text": "o"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 26,
         "end": 27,
         "row": 2,
-        "col": 16,
+        "col": 20,
         "width": 1,
-        "text": "g"
+        "text": "r"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 27,
         "end": 28,
         "row": 2,
-        "col": 17,
+        "col": 21,
         "width": 1,
-        "text": "h"
+        "text": "d"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 28,
         "end": 29,
         "row": 2,
-        "col": 18,
+        "col": 22,
         "width": 1,
-        "text": "-"
+        "text": " "
       },
       {
         "content_id": "chapter.xhtml",
         "start": 29,
         "end": 30,
         "row": 2,
-        "col": 19,
+        "col": 23,
         "width": 1,
-        "text": "w"
+        "text": "t"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 30,
         "end": 31,
         "row": 2,
-        "col": 20,
+        "col": 24,
         "width": 1,
-        "text": "o"
+        "text": "e"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 31,
         "end": 32,
         "row": 2,
-        "col": 21,
+        "col": 25,
         "width": 1,
-        "text": "r"
+        "text": "x"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 32,
         "end": 33,
         "row": 2,
-        "col": 22,
-        "width": 1,
-        "text": "d"
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 33,
-        "end": 34,
-        "row": 2,
-        "col": 23,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 34,
-        "end": 35,
-        "row": 2,
-        "col": 24,
-        "width": 1,
-        "text": "t"
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 35,
-        "end": 36,
-        "row": 2,
-        "col": 25,
-        "width": 1,
-        "text": "e"
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 36,
-        "end": 37,
-        "row": 2,
         "col": 26,
-        "width": 1,
-        "text": "x"
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 37,
-        "end": 38,
-        "row": 2,
-        "col": 27,
         "width": 1,
         "text": "t"
       }
     ],
-    "formatting": [],
+    "formatting": [
+      {
+        "row": 0,
+        "col": 0,
+        "n_letters": 1,
+        "style": "CodeGutter"
+      },
+      {
+        "row": 1,
+        "col": 0,
+        "n_letters": 1,
+        "style": "CodeGutter"
+      },
+      {
+        "row": 2,
+        "col": 0,
+        "n_letters": 1,
+        "style": "CodeGutter"
+      }
+    ],
     "image_maps": {},
     "links": [],
     "anchors": []
@@ -14368,9 +14244,9 @@
     "width": 81,
     "starting_row": 5,
     "text_lines": [
-      "   a       b",
-      "   c",
-      "     d long-enough-word text",
+      "│  a  b",
+      "│ c",
+      "│   d long-enough-word text  ",
       "",
       "",
       "                                       ***                                       "
@@ -14378,8 +14254,8 @@
     "source_cells": [
       {
         "content_id": "chapter.xhtml",
-        "start": 0,
-        "end": 1,
+        "start": 1,
+        "end": 2,
         "row": 5,
         "col": 3,
         "width": 1,
@@ -14387,19 +14263,10 @@
       },
       {
         "content_id": "chapter.xhtml",
-        "start": 1,
-        "end": 2,
-        "row": 5,
-        "col": 4,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
         "start": 2,
         "end": 3,
         "row": 5,
-        "col": 5,
+        "col": 4,
         "width": 1,
         "text": " "
       },
@@ -14408,7 +14275,7 @@
         "start": 3,
         "end": 4,
         "row": 5,
-        "col": 6,
+        "col": 5,
         "width": 1,
         "text": " "
       },
@@ -14417,269 +14284,251 @@
         "start": 4,
         "end": 5,
         "row": 5,
-        "col": 7,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 5,
-        "end": 6,
-        "row": 5,
-        "col": 8,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 6,
-        "end": 7,
-        "row": 5,
-        "col": 9,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 7,
-        "end": 8,
-        "row": 5,
-        "col": 10,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 8,
-        "end": 9,
-        "row": 5,
-        "col": 11,
+        "col": 6,
         "width": 1,
         "text": "b"
       },
       {
         "content_id": "chapter.xhtml",
-        "start": 11,
-        "end": 12,
+        "start": 6,
+        "end": 7,
         "row": 6,
-        "col": 3,
+        "col": 2,
         "width": 1,
         "text": "c"
+      },
+      {
+        "content_id": "chapter.xhtml",
+        "start": 10,
+        "end": 11,
+        "row": 7,
+        "col": 4,
+        "width": 1,
+        "text": "d"
+      },
+      {
+        "content_id": "chapter.xhtml",
+        "start": 11,
+        "end": 12,
+        "row": 7,
+        "col": 5,
+        "width": 1,
+        "text": " "
+      },
+      {
+        "content_id": "chapter.xhtml",
+        "start": 12,
+        "end": 13,
+        "row": 7,
+        "col": 6,
+        "width": 1,
+        "text": "l"
+      },
+      {
+        "content_id": "chapter.xhtml",
+        "start": 13,
+        "end": 14,
+        "row": 7,
+        "col": 7,
+        "width": 1,
+        "text": "o"
+      },
+      {
+        "content_id": "chapter.xhtml",
+        "start": 14,
+        "end": 15,
+        "row": 7,
+        "col": 8,
+        "width": 1,
+        "text": "n"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 15,
         "end": 16,
         "row": 7,
-        "col": 5,
+        "col": 9,
         "width": 1,
-        "text": "d"
+        "text": "g"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 16,
         "end": 17,
         "row": 7,
-        "col": 6,
+        "col": 10,
         "width": 1,
-        "text": " "
+        "text": "-"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 17,
         "end": 18,
         "row": 7,
-        "col": 7,
+        "col": 11,
         "width": 1,
-        "text": "l"
+        "text": "e"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 18,
         "end": 19,
         "row": 7,
-        "col": 8,
+        "col": 12,
         "width": 1,
-        "text": "o"
+        "text": "n"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 19,
         "end": 20,
         "row": 7,
-        "col": 9,
+        "col": 13,
         "width": 1,
-        "text": "n"
+        "text": "o"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 20,
         "end": 21,
         "row": 7,
-        "col": 10,
+        "col": 14,
         "width": 1,
-        "text": "g"
+        "text": "u"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 21,
         "end": 22,
         "row": 7,
-        "col": 11,
+        "col": 15,
         "width": 1,
-        "text": "-"
+        "text": "g"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 22,
         "end": 23,
         "row": 7,
-        "col": 12,
+        "col": 16,
         "width": 1,
-        "text": "e"
+        "text": "h"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 23,
         "end": 24,
         "row": 7,
-        "col": 13,
+        "col": 17,
         "width": 1,
-        "text": "n"
+        "text": "-"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 24,
         "end": 25,
         "row": 7,
-        "col": 14,
+        "col": 18,
         "width": 1,
-        "text": "o"
+        "text": "w"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 25,
         "end": 26,
         "row": 7,
-        "col": 15,
+        "col": 19,
         "width": 1,
-        "text": "u"
+        "text": "o"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 26,
         "end": 27,
         "row": 7,
-        "col": 16,
+        "col": 20,
         "width": 1,
-        "text": "g"
+        "text": "r"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 27,
         "end": 28,
         "row": 7,
-        "col": 17,
+        "col": 21,
         "width": 1,
-        "text": "h"
+        "text": "d"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 28,
         "end": 29,
         "row": 7,
-        "col": 18,
+        "col": 22,
         "width": 1,
-        "text": "-"
+        "text": " "
       },
       {
         "content_id": "chapter.xhtml",
         "start": 29,
         "end": 30,
         "row": 7,
-        "col": 19,
+        "col": 23,
         "width": 1,
-        "text": "w"
+        "text": "t"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 30,
         "end": 31,
         "row": 7,
-        "col": 20,
+        "col": 24,
         "width": 1,
-        "text": "o"
+        "text": "e"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 31,
         "end": 32,
         "row": 7,
-        "col": 21,
+        "col": 25,
         "width": 1,
-        "text": "r"
+        "text": "x"
       },
       {
         "content_id": "chapter.xhtml",
         "start": 32,
         "end": 33,
         "row": 7,
-        "col": 22,
-        "width": 1,
-        "text": "d"
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 33,
-        "end": 34,
-        "row": 7,
-        "col": 23,
-        "width": 1,
-        "text": " "
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 34,
-        "end": 35,
-        "row": 7,
-        "col": 24,
-        "width": 1,
-        "text": "t"
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 35,
-        "end": 36,
-        "row": 7,
-        "col": 25,
-        "width": 1,
-        "text": "e"
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 36,
-        "end": 37,
-        "row": 7,
         "col": 26,
-        "width": 1,
-        "text": "x"
-      },
-      {
-        "content_id": "chapter.xhtml",
-        "start": 37,
-        "end": 38,
-        "row": 7,
-        "col": 27,
         "width": 1,
         "text": "t"
       }
     ],
-    "formatting": [],
+    "formatting": [
+      {
+        "row": 5,
+        "col": 0,
+        "n_letters": 1,
+        "style": "CodeGutter"
+      },
+      {
+        "row": 6,
+        "col": 0,
+        "n_letters": 1,
+        "style": "CodeGutter"
+      },
+      {
+        "row": 7,
+        "col": 0,
+        "n_letters": 1,
+        "style": "CodeGutter"
+      }
+    ],
     "image_maps": {},
     "links": [],
     "anchors": []
-  },
-  {
+  },  {
     "name": "images-16-0",
     "html": "<p>before<img src='one%20two.png'>after</img>tail<image xlink:href='second.png'/></p>",
     "width": 16,

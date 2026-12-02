@@ -1,3 +1,4 @@
+pub mod code;
 pub(crate) mod html;
 pub mod layout;
 pub mod links;

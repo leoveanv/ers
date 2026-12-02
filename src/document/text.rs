@@ -26,7 +26,7 @@ pub enum ParagraphRole {
     Heading,
     Indented,
     Bullet,
-    Preformatted,
+    Code,
     Image,
     Math,
     Table,
@@ -41,6 +41,7 @@ pub struct Paragraph {
     pub image_path: Option<String>,
     pub math_latex: Option<String>,
     pub table: Option<TableData>,
+    pub code_language: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -58,7 +59,7 @@ struct ParagraphFlags {
     heading: bool,
     indented: bool,
     bullet: bool,
-    preformatted: bool,
+    code: bool,
     math: bool,
     table: bool,
 }
@@ -70,6 +71,7 @@ struct RawParagraph {
     image_path: Option<String>,
     math_latex: Option<String>,
     table: Option<TableData>,
+    code_language: Option<String>,
     has_prose: bool,
     suppress_image: bool,
 }
@@ -121,12 +123,12 @@ impl RawParagraph {
     fn role(&self) -> ParagraphRole {
         if self.flags.heading {
             ParagraphRole::Heading
+        } else if self.flags.code {
+            ParagraphRole::Code
         } else if self.flags.indented {
             ParagraphRole::Indented
         } else if self.flags.bullet {
             ParagraphRole::Bullet
-        } else if self.flags.preformatted {
-            ParagraphRole::Preformatted
         } else if self.image_path.is_some() {
             ParagraphRole::Image
         } else if self.flags.math {
@@ -379,10 +381,12 @@ struct DocumentParser {
     paragraphs: Vec<RawParagraph>,
     flags: ParagraphFlags,
     hidden: bool,
+    hidden_element_depth: usize,
     metadata: LinkMetadata,
     references: ReferenceMetadata,
     italics: Vec<TextMark>,
     bold: Vec<TextMark>,
+    inline_code: Vec<TextMark>,
     image_variant: Option<ImageVariant>,
     math_container_depth: usize,
     display_container_depth: usize,
@@ -401,10 +405,12 @@ impl DocumentParser {
             paragraphs: vec![RawParagraph::default()],
             flags: ParagraphFlags::default(),
             hidden: false,
+            hidden_element_depth: 0,
             metadata: LinkMetadata::default(),
             references: ReferenceMetadata::default(),
             italics: Vec::new(),
             bold: Vec::new(),
+            inline_code: Vec::new(),
             image_variant: None,
             math_container_depth: 0,
             display_container_depth: 0,
@@ -455,6 +461,18 @@ impl DocumentParser {
         if self.skip_depth > 0 {
             if opens_scope {
                 self.skip_depth += 1;
+            }
+            return Ok(());
+        }
+        if self.hidden_element_depth > 0 {
+            if opens_scope {
+                self.hidden_element_depth += 1;
+            }
+            return Ok(());
+        }
+        if has_hidden_attr(tag) {
+            if opens_scope {
+                self.hidden_element_depth = 1;
             }
             return Ok(());
         }
@@ -677,10 +695,10 @@ impl DocumentParser {
         if !matches!(tag.name.as_str(), "img" | "image") {
             self.image_variant = None;
         }
-        // #NOTE: Start a fresh paragraph before headings so preceding unseparated text never inherits heading layout or shifts heading anchors, except inside inline <sup>/<sub> wrappers (e.g. sr-only dialog titles).
+        // #NOTE: Start a fresh paragraph before headings or <pre> blocks so preceding unseparated text never inherits their layout or shifts anchors, except inside inline <sup>/<sub> wrappers.
         if !self.hidden
             && self.script_stack.is_empty()
-            && is_heading(&tag.name)
+            && (is_heading(&tag.name) || tag.name == "pre")
             && !self.current().text.is_empty()
         {
             self.blank();
@@ -708,7 +726,23 @@ impl DocumentParser {
         } else {
             match tag.name.as_str() {
                 "q" | "dt" | "dd" | "blockquote" => self.flags.indented = true,
-                "pre" => self.flags.preformatted = true,
+                "pre" => {
+                    self.flags.code = true;
+                    if let Some(language) = extract_code_language(tag) {
+                        self.current().code_language = Some(language);
+                    }
+                }
+                "code" => {
+                    if self.flags.code {
+                        if self.current().code_language.is_none()
+                            && let Some(language) = extract_code_language(tag)
+                        {
+                            self.current().code_language = Some(language);
+                        }
+                    } else {
+                        start_style(&mut self.inline_code, position);
+                    }
+                }
                 "li" => self.flags.bullet = true,
                 "script" | "style" | "head" => self.hidden = true,
                 "sup" => {
@@ -760,6 +794,7 @@ impl DocumentParser {
                     image_path: Some(path),
                     math_latex: None,
                     table: None,
+                    code_language: None,
                     has_prose: false,
                     flags: ParagraphFlags::default(),
                     suppress_image,
@@ -800,6 +835,7 @@ impl DocumentParser {
                 image_path: None,
                 math_latex: Some(tex),
                 table: None,
+                code_language: None,
                 has_prose: false,
                 suppress_image: false,
             });
@@ -811,7 +847,7 @@ impl DocumentParser {
             && !self.flags.heading
             && !self.flags.bullet
             && !self.flags.indented
-            && !self.flags.preformatted
+            && !self.flags.code
             && !self.current().has_prose
             && is_standalone_display_candidate(&tex)
         {
@@ -826,12 +862,12 @@ impl DocumentParser {
         }
         let flags = ParagraphFlags {
             heading: self.flags.heading,
-            bullet: !self.flags.heading && self.flags.bullet,
-            indented: !self.flags.heading && !self.flags.bullet && self.flags.indented,
-            preformatted: !self.flags.heading
+            code: !self.flags.heading && self.flags.code,
+            bullet: !self.flags.heading && !self.flags.code && self.flags.bullet,
+            indented: !self.flags.heading
+                && !self.flags.code
                 && !self.flags.bullet
-                && !self.flags.indented
-                && self.flags.preformatted,
+                && self.flags.indented,
             math: false,
             table: false,
         };
@@ -839,9 +875,9 @@ impl DocumentParser {
         paragraph.math_latex = None;
         paragraph.text.push_str(&rendered);
         paragraph.flags.heading |= flags.heading;
+        paragraph.flags.code |= flags.code;
         paragraph.flags.bullet |= flags.bullet;
         paragraph.flags.indented |= flags.indented;
-        paragraph.flags.preformatted |= flags.preformatted;
     }
 
     fn emit_table(&mut self, capture: TableCapture) {
@@ -885,6 +921,7 @@ impl DocumentParser {
             image_path: None,
             math_latex: None,
             table: Some(finished.data),
+            code_language: None,
             has_prose: true,
             suppress_image: false,
         });
@@ -985,6 +1022,7 @@ impl DocumentParser {
                     image_path: None,
                     math_latex: Some(math.latex),
                     table: None,
+                    code_language: None,
                     has_prose: false,
                     suppress_image: false,
                 });
@@ -1030,6 +1068,10 @@ impl DocumentParser {
         }
         if self.skip_depth > 0 {
             self.skip_depth -= 1;
+            return;
+        }
+        if self.hidden_element_depth > 0 {
+            self.hidden_element_depth -= 1;
             return;
         }
         if self.ltx_note_content_depth > 0 {
@@ -1134,7 +1176,13 @@ impl DocumentParser {
                     if !self.current().text.is_empty() {
                         self.blank();
                     }
-                    self.flags.preformatted = false;
+                    self.flags.code = false;
+                }
+                "code" => {
+                    if !self.flags.code {
+                        let position = self.position();
+                        end_style(&mut self.inline_code, position);
+                    }
                 }
                 "li" => {
                     if !self.current().text.is_empty() {
@@ -1175,6 +1223,12 @@ impl DocumentParser {
         if self.skip_depth > 0 {
             return;
         }
+        if self.hidden_element_depth > 0 {
+            if !self.hidden && !raw.is_empty() {
+                self.references.push_hidden_text(&unescape_html(raw));
+            }
+            return;
+        }
         if let Some(capture) = self.math_capture.as_mut() {
             let text = unescape_html(raw);
             if capture.tex_annotation_depth > 0 {
@@ -1202,14 +1256,15 @@ impl DocumentParser {
         if !has_visible && self.current().math_latex.is_some() && !self.current().has_prose {
             return;
         }
-        let raw = if self.current().text.is_empty()
-            || (self.ltx_note_content_depth > 0 && self.current().text.ends_with('['))
+        let raw = if !self.flags.code
+            && (self.current().text.is_empty()
+                || (self.ltx_note_content_depth > 0 && self.current().text.ends_with('[')))
         {
             raw.trim_start_matches(python_whitespace)
         } else {
             raw
         };
-        let line = if self.flags.preformatted {
+        let line = if self.flags.code {
             unescape_html(raw)
         } else {
             unescape_html(&collapse_whitespace(raw))
@@ -1219,12 +1274,12 @@ impl DocumentParser {
         }
         let flags = ParagraphFlags {
             heading: self.flags.heading,
-            bullet: !self.flags.heading && self.flags.bullet,
-            indented: !self.flags.heading && !self.flags.bullet && self.flags.indented,
-            preformatted: !self.flags.heading
+            code: !self.flags.heading && self.flags.code,
+            bullet: !self.flags.heading && !self.flags.code && self.flags.bullet,
+            indented: !self.flags.heading
+                && !self.flags.code
                 && !self.flags.bullet
-                && !self.flags.indented
-                && self.flags.preformatted,
+                && self.flags.indented,
             math: false,
             table: false,
         };
@@ -1235,9 +1290,9 @@ impl DocumentParser {
         }
         paragraph.text.push_str(&line);
         paragraph.flags.heading |= flags.heading;
+        paragraph.flags.code |= flags.code;
         paragraph.flags.bullet |= flags.bullet;
         paragraph.flags.indented |= flags.indented;
-        paragraph.flags.preformatted |= flags.preformatted;
     }
 
     fn finish(self, content_id: &str) -> ParsedDocument {
@@ -1255,7 +1310,11 @@ impl DocumentParser {
                     raw.flags.math = true;
                 }
                 let role = raw.role();
-                let text = normalize_paragraph(&raw.text);
+                let text = if role == ParagraphRole::Code {
+                    crate::document::code::normalize_code_text(&raw.text)
+                } else {
+                    normalize_paragraph(&raw.text)
+                };
                 let paragraph = Paragraph {
                     text,
                     raw_text: raw.text,
@@ -1269,6 +1328,11 @@ impl DocumentParser {
                     },
                     table: if role == ParagraphRole::Table {
                         raw.table
+                    } else {
+                        None
+                    },
+                    code_language: if role == ParagraphRole::Code {
+                        raw.code_language
                     } else {
                         None
                     },
@@ -1287,6 +1351,11 @@ impl DocumentParser {
         let references = self.references.finish(&paragraphs);
         let mut styles = collect_styles(&paragraphs, &self.italics, FontStyle::Italic);
         styles.extend(collect_styles(&paragraphs, &self.bold, FontStyle::Bold));
+        styles.extend(collect_styles(
+            &paragraphs,
+            &self.inline_code,
+            FontStyle::Code,
+        ));
         ParsedDocument {
             source,
             paragraphs,
@@ -1438,6 +1507,35 @@ fn attr_value<'a>(tag: &'a HtmlTag, name: &str) -> Option<&'a str> {
 
 fn has_class(tag: &HtmlTag, class: &str) -> bool {
     attr_value(tag, "class").is_some_and(|classes| classes.split_whitespace().any(|c| c == class))
+}
+
+fn has_hidden_attr(tag: &HtmlTag) -> bool {
+    tag.attributes.iter().any(|attribute| {
+        attribute.name.eq_ignore_ascii_case("hidden")
+            && attribute
+                .value
+                .as_deref()
+                .is_none_or(|value| value.is_empty() || value.eq_ignore_ascii_case("hidden"))
+    })
+}
+
+fn extract_code_language(tag: &HtmlTag) -> Option<String> {
+    if let Some(classes) = attr_value(tag, "class") {
+        for class in classes.split_whitespace() {
+            if let Some(lang) = class
+                .strip_prefix("language-")
+                .or_else(|| class.strip_prefix("lang-"))
+                .filter(|lang| !lang.is_empty())
+            {
+                return Some(lang.to_owned());
+            }
+        }
+    }
+    attr_value(tag, "data-lang")
+        .or_else(|| attr_value(tag, "data-language"))
+        .map(str::trim)
+        .filter(|lang| !lang.is_empty())
+        .map(str::to_owned)
 }
 
 fn is_math_container(tag: &HtmlTag) -> bool {
